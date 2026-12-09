@@ -452,7 +452,9 @@ const KARAKTER = (function () {
   const TEK = { el: 0.9, pas: 0.55, sut: 0.85, kafa: 0.75, zipla: 0.65, kaleci_atla: 1.05, kurtar: 1.6, kapaklan: 1.7, karsila: 0.55, kay: 0.6 };
   const VURUS = { pas: 0.34, sut: 0.43, kafa: 0.42, karsila: 0.4 };
   const HIZLI = { ucarak_kurtar: 1, havada_tut: 1, yumrukla: 1, ucan_kafa: 1, kafa_zipla: 1 };   // anim_ek: tepki hızlı (yumuşak geçiş yok)
-  const BAS_U = { sut: 0.44, pas: 0.48, kafa: 0.3 };   // vuruş animasyonu nereden başlasın (süre oranı): vuruş anına yakın
+  // vuruş animasyonu nereden başlasın (süre oranı). Oyun topu animasyonun İLK karesinde fırlatır: bacak o anda öne savruluyor olmalı
+  // (eskiden 0,44/0,48 → top giderken bacak hâlâ geride kurulu duruyordu, "ayak topa değmedi" görünüyordu)
+  const BAS_U = { sut: 0.54, pas: 0.64, kafa: 0.3 };
 
   // ek animasyon kancaları: src/anim_ek.js KARAKTER.ekAnim(ad, sure, pozFn, bilboFn) ile doldurur
   const EK_POZ = {}, EK_BILBO = {};
@@ -524,7 +526,7 @@ const KARAKTER = (function () {
         Q[C.tRX] = 0.7 * kur - 0.75 * vur; Q[C.sR] = 0.9 * kur + 0.1; Q[C.tLX] = -0.1 * kur; Q[C.sL] = 0.25;
         Q[C.cRY] = 0.35 * kur - 0.3 * vur; Q[C.bRY] = -0.25 * kur + 0.15 * vur; Q[C.aLZ] = 0.6 * kur + 0.4 * vur + 0.2; Q[C.aRZ] = -0.5 * kur - 0.2; Q[C.aRX] = -0.4 * vur;
         Q[C.bY] = -0.03 * kur + 0.035 * bump(u, 0.62, 0.95); Q[C.kRX] = 0.2; Q[C.sq] = -0.04 * kur + 0.04 * vur;
-        Q[C.tRZ] = 0.3 * vur; Q[C.aRZ] -= 0.25 * vur; Q[C.mutlu] = 0.6 * vur;   // iç ayakla süpürür gibi: ayak içeri doğru takip eder
+        Q[C.tRZ] = 0.3 * vur; Q[C.aRZ] -= 0.25 * vur; Q[C.mutlu] = 0.6 * vur; Q[C.bZ] = 0.09 * vur;   // iç ayakla süpürür gibi: ayak içeri doğru takip eder
         Q[C.kRY] = -0.25 * vur;   // baş topun gittiği yöne döner (pası gözüyle izler)
         if (hayvan) { Q[C.tRX] *= 1.2; Q[C.bRY] *= 1.4; if (tur === 'penguen') { Q[C.aLZ] = 0.5 + 0.6 * vur; Q[C.aRZ] = -0.5 - 0.4 * kur; } }
         if (k.kaleci && tur !== 'bilbo') {   // kaleci topu elle atar: iki kol geride toplar, sol ayakla öne adım, kollar öne-yukarı savrulur, gövde öne eğilip takip eder
@@ -544,7 +546,7 @@ const KARAKTER = (function () {
         Q[C.bRX] = -0.2 * kur + 0.15 * vur; Q[C.cRY] = 0.5 * kur - 0.45 * vur; Q[C.bRY] = -0.3 * kur + 0.25 * vur;
         Q[C.aLZ] = 1.25 * kur + 0.8 * vur + 0.1; Q[C.aRZ] = -1.0 * kur - 0.6 * vur; Q[C.aLX] = -0.6 * kur; Q[C.aRX] = 0.5 * kur - 0.6 * vur;
         Q[C.bY] = -0.05 * kur + 0.09 * bump(u, 0.55, 0.85); Q[C.kRX] = 0.25 * kur - 0.1 * vur; Q[C.sq] = -0.08 * kur + 0.1 * vur;
-        Q[C.mutlu] = vur;
+        Q[C.mutlu] = vur; Q[C.bZ] = 0.17 * vur;   // vuruşta gövde topa doğru küçük bir adım atar (ayak topa yetişsin)
         if (hayvan) {   // kısa bacaklı hayvanlar: hareket daha abartılı — bacak daha çok savrulur, takipte gövde geriye yaslanır, destek ayağında minik sekme
           Q[C.tRX] *= 1.25; Q[C.bRX] -= 0.18 * tak; Q[C.bY] += 0.05 * tak; Q[C.kRX] -= 0.12 * tak; Q[C.aLX] -= 0.5 * tak; Q[C.aRX] += 0.4 * tak;
           if (tur === 'penguen') { Q[C.aLZ] = 0.4 + 1.0 * vur; Q[C.aRZ] = -0.4 - 1.0 * vur; Q[C.bRZ] = 0.15 * tak * Math.sin(t * 18); }   // penguen: vuruştan sonra yalpalar
@@ -666,6 +668,10 @@ const KARAKTER = (function () {
         } else {
           Q[C.tRX] = -1.25 * yat; Q[C.sR] = 0.1; Q[C.tLX] = 0.35 * yat; Q[C.sL] = 1.5 * yat; Q[C.bY] = -k.boy * 0.22 * yat; Q[C.bRX] = -0.35 * yat;
           Q[C.aLZ] = 0.14 + 0.9 * yat; Q[C.aRZ] = -0.14 - 0.5 * yat; Q[C.aLX] = -0.4 * yat; Q[C.kRX] = 0.35 * yat; Q[C.sq] = -0.05 * yat;
+          if (tur === 'tavsan' || tur === 'ayi') {   // kısa bacaklılar: kayış uzaktan okunsun — önce minik sıçrayış, sonra geriye yaslanıp iki ayak önde kayar
+            Q[C.bRX] = -0.7 * yat; Q[C.tRX] = -1.6 * yat; Q[C.tLX] = -1.1 * yat; Q[C.sL] = 0.3 * yat; Q[C.bY] = -k.boy * 0.16 * yat + (tur === 'tavsan' ? 0.14 : 0.06) * atil;
+            Q[C.kRX] = 0.55 * yat; Q[C.aLZ] = 0.14 + 1.3 * yat; Q[C.aRZ] = -0.14 - 1.3 * yat; Q[C.aLX] = Q[C.aRX] = -0.3 * yat; Q[C.mutlu] = 1;
+          }
         }
         break;
       }
@@ -743,6 +749,12 @@ const KARAKTER = (function () {
     else if (a === 'karsila') { const u = t / TEK.karsila; on = -0.7 * bump(u, 0, 0.8); bas = 0.25 * bump(u, 0, 1); }
     else if (a === 'kurtar') { const u = t / TEK.kurtar, w = sst(0, 0.15, u) * (1 - sst(0.85, 1, u)); on = -0.8 * w; ic = 0.35 * w; bas = 0.35 * w * (1 - bump(u, 0.3, 0.9)); }
     else if (a === 'kapaklan') { const u = t / TEK.kapaklan, w = sst(0, 0.22, u) * (1 - sst(0.75, 1, u)); on = -1.1 * w; arka = -0.7 * w + 0.4 * w * Math.sin(t * 20); bas = -0.3 * w; }
+    else if (a === 'pas' || a === 'sut') {   // Bilbo topa vurur: sağ ön patisiyle topa öne doğru süpürür, burnuyla iter gibi başını eğer (eskiden kıpırdamadan top gidiyordu)
+      const u = t / TEK[a], g = a === 'sut' ? 1.3 : 1, vur = (a === 'sut' ? sst(0.48, 0.6, u) * (1 - sst(0.8, 1, u)) : sst(0.55, 0.72, u) * (1 - sst(0.85, 1, u)));
+      if (R.fR) R.fR.rotation.x += -1.0 * g * vur; if (R.fL) R.fL.rotation.x += 0.25 * vur; if (R.hL) { R.hL.rotation.x += 0.2 * vur; R.hR.rotation.x += 0.2 * vur; }
+      if (R.head) R.head.rotation.x += 0.35 * vur;
+      return;
+    }
     if (EK_BILBO[a]) { try { const r = EK_BILBO[a](k, t); if (r) { on = r.on || 0; arka = r.arka || 0; bas = r.bas || 0; ic = r.ic || 0; } } catch (e) { /* */ } }
     if (!on && !arka && !bas) return;
     if (R.fL) { R.fL.rotation.x += on; R.fL.rotation.z += ic; } if (R.fR) { R.fR.rotation.x += on; R.fR.rotation.z -= ic; }
@@ -938,7 +950,7 @@ const KARAKTER = (function () {
         if (ad === k.animAd && !TEK[ad]) { if (o && o.hiz != null) k.ops.hiz = o.hiz; if (o && o.yon != null) k.ops.yon = o.yon; return k; }   // aynı döngü: yalnız ayar
         // OYUN topu animasyonla AYNI anda gönderiyor: kurulumun çoğunu atla ki bacak topa değerken savrulsun (top gittikten sonra boşa tekme yok).
         // Yıldız Şutu'nda (önce 0,3 sn toplanma) kurulum tam oynar; ikinci çağrı (asıl vuruş) kurulumu kesmeden vuruşa geçer.
-        const bas = BAS_U[ad];
+        const bas = ad === 'pas' && k.kaleci && k.tip !== 'bilbo' ? 0.48 : BAS_U[ad];   // kaleci el atışı: kol geriden başlasın
         if (bas != null && ad === k.animAd && k.at < bas * TEK[ad] + 0.02 && k.at > 0) { k.at = Math.max(k.at, bas * TEK[ad]); k._vurdu = true; return k; }
         k._xf = (BAS_U[ad] != null || ad === k.animAd || ad === 'kaleci_atla' || HIZLI[ad]) ? 0 : 0.22;   // durumlar arası yumuşak geçiş (vuruşlar hariç: onlar topla aynı anda olmalı)
         k.animAd = ad; k.at = 0; k._vurdu = false; k.animBitti = !TEK[ad];
@@ -1004,6 +1016,13 @@ const KARAKTER = (function () {
             const dx = FT.x - grup.position.x, dz = FT.z - grup.position.z;
             if (dx * dx + dz * dz > 0.6) { let r = Math.atan2(dx, dz) - k.yaw; r = ((r + Math.PI) % TAU + TAU) % TAU - Math.PI; hedefB = Math.abs(r) > 2.2 ? 0 : cl(r, -0.7, 0.7); }
           }
+          // dripling: top öne itildiği anda sağ ayak öne uzanır (top ayakla sürülüyor görünsün; eskiden ayak topa hiç uzanmıyordu)
+          if (FT && k.B && k.animAd === 'dripling' && dt > 0) {
+            const dx = FT.x - grup.position.x, dz = FT.z - grup.position.z, f = dx * Math.sin(k.yaw) + dz * Math.cos(k.yaw);
+            const it = f > 0.2 && f < 1.1 && k._dripF != null ? cl(((f - k._dripF) / dt - 0.15) / 1.1, 0, 1) : 0; k._dripF = f;
+            k._itS = (k._itS || 0) + (it - (k._itS || 0)) * (1 - Math.exp(-25 * dt)); const w = k._itS;
+            if (w > 0.01) { Q[C.tRX] = Q[C.tRX] * (1 - w) - 0.95 * w; Q[C.sR] = Q[C.sR] * (1 - w) + 0.12 * w; Q[C.tLX] = Q[C.tLX] * (1 - w) + 0.25 * w; }
+          } else k._dripF = null;
           k._bakB = (k._bakB || 0) + (hedefB - (k._bakB || 0)) * (1 - Math.exp(-5 * dt));
           Q[C.kRY] += k._bakB * 0.75; Q[C.cRY] += k._bakB * 0.25;
           // kaleci topu tutuyorsa (top göğsünde): iki kolla göğsüne sarar, hafifçe sallanır — top havada süzülüyor gibi görünmesin
@@ -1029,7 +1048,8 @@ const KARAKTER = (function () {
           Q[C.cRY] = Q[C.cRY] * ig + 0.45 * g; Q[C.bRY] = Q[C.bRY] * ig - 0.25 * g; Q[C.bRX] = Q[C.bRX] * ig - 0.12 * g;
           Q[C.bY] = Q[C.bY] * ig - 0.045 * g + 0.012 * sst(0.85, 1, O.sutGuc) * Math.sin(k.zaman * 40); Q[C.kRX] = 0.25 * g; Q[C.sq] = -0.07 * g;
         }
-        if (k._xf > 0) k._xf -= dt; const sert = k._xf > 0 ? 9 : TEK[k.animAd] ? 22 : 11, w = 1 - Math.exp(-sert * dt);
+        if (k._xf > 0) k._xf -= dt; const vurHizli = (k.animAd === 'sut' || k.animAd === 'pas') && k.at < (BAS_U[k.animAd] * TEK[k.animAd] + 0.12);   // vuruşun ilk anı: bacak topla birlikte hızla öne (geç kalmasın)
+        const sert = k._xf > 0 ? 9 : vurHizli ? 50 : TEK[k.animAd] ? 22 : 11, w = 1 - Math.exp(-sert * dt);
         for (let i = C.bRX; i <= C.bRZ; i++) { const d = Q[i] - P[i]; if (d > Math.PI || d < -Math.PI) P[i] += Math.round(d / TAU) * TAU; }   // takla/dönüş sonrası geri sarmasın
         for (let i = 0; i < NCH; i++) P[i] += (Q[i] - P[i]) * w;
         if (k.animAd === 'dans') { P[C.bRY] = Q[C.bRY]; P[C.bRX] = Q[C.bRX]; P[C.bRZ] = Q[C.bRZ]; P[C.bX] = Q[C.bX]; P[C.bZ] = Q[C.bZ]; }   // dönüşler sıçramasın
@@ -1057,6 +1077,18 @@ const KARAKTER = (function () {
             const W = k._kn || (k._kn = [yap.root.getObjectByName('wing1'), yap.root.getObjectByName('wing-1')]);
             const f = Math.sin(k.zaman * 24) * 0.55 * Math.min(1, k.at * 4);
             if (W[0]) W[0].rotation.z += 0.3 + f; if (W[1]) W[1].rotation.z -= 0.3 + f;
+          }
+          if (k.tip === 'piril') {   // Pırıl'ın kısa bacağı topa yetişsin: şut/pasta sağ bacak öne savrulur, çizgi film gibi biraz uzar, gövde topa doğru atılır
+            const LG = k._lg || (k._lg = yap.root.getObjectByName('leg-1'));
+            const vurus = k.animAd === 'sut' || k.animAd === 'pas';
+            const ileri = vurus ? Math.max(0, -P[C.tRX]) : 0;
+            k._lgU = (k._lgU || 0) + (ileri - (k._lgU || 0)) * (1 - Math.exp(-25 * dt));
+            if (LG) { if (vurus) LG.rotation.x += P[C.tRX] * 1.15; LG.scale.set(1, 1 + 0.5 * Math.min(1.4, k._lgU), 1); }
+            // Pırıl yerden ~0,4 m yüksekte süzülür: vuruşta topa doğru alçalıp atılsın (ayağı topun hizasına insin), sonra yine süzülür
+            const env = vurus && k.at < BAS_U[k.animAd] * TEK[k.animAd] + 0.28 ? 1 : 0;
+            k._lgE = (k._lgE || 0) + (env - (k._lgE || 0)) * (1 - Math.exp(-(env ? 30 : 8) * dt));
+            piv.position.z += 0.1 * Math.min(1.4, k._lgU) + (vurus ? (k._lgK = k.animAd === 'sut' ? 0.4 : 0.3) : (k._lgK || 0.3)) * k._lgE;   // şutta ~15 cm daha atılır (ayak topa değsin)
+            piv.position.y -= 0.42 * k._lgE;
           }
         }
         if (yap.M && yap.M.update && k.tip === 'baba') { try { yap.M.update(dt); } catch (e) { /* yok */ } }

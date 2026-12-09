@@ -35,6 +35,7 @@
   function ucarakKurtar(k, Q, t, o) {
     const u = t / SURE.ucarak_kurtar, yon = yonOf(o), yuk = yukOf(o), tip = k.tip, boy = k.boy, piv = boy * 0.45;
     Q.set(REST);
+    k._ucU = u; k._ucZ = k.zaman || 0; k._ucYon = yon; k._ucBX = 0;   // 'kalk' nereden başlayacağını bilsin (uçuş kendi kalkışına başladıysa yeniden yere yatmasın)
     const hazir = bump(u, 0, 0.11), yat = sst(0.03, 0.2, u) * (1 - sst(0.78, 0.97, u));
     const uzan = sst(0.02, 0.18, u) * (1 - sst(0.55, 0.7, u)), sar = sst(0.55, 0.7, u) * (1 - sst(0.8, 0.95, u)), kalk = bump(u, 0.76, 1);
     Q[C.mutlu] = 0.6 + 0.4 * sar;
@@ -43,8 +44,10 @@
       Q[C.bRY] = yon * 1.4 * don;
       Q[C.bY] = ucusY(u, piv, 0.62 + 0.7 * yuk, 0.12, 0.06, 0.24, 0.44, 0.8);
       Q[C.bRX] = -0.4 * bump(u, 0.05, 0.26) + 0.35 * bump(u, 0.24, 0.48);
-      Q[C.bRZ] = -yon * 1.15 * sst(0.38, 0.5, u) * (1 - sst(0.78, 0.96, u));
+      // yüksek kameradan "dikilmiş" okunmasın: yan yatış uçuşun başında başlar (sırt/karın değil yan gövde görünür), inişte tam yana yatar
+      Q[C.bRZ] = -yon * (0.55 * sst(0.06, 0.22, u) + 0.6 * sst(0.36, 0.5, u)) * (1 - sst(0.78, 0.96, u));
       Q[C.bZ] = 0.25 * sst(0.1, 0.4, u) * (1 - sst(0.75, 1, u));
+      Q[C.bX] = -yon * 0.3 * sst(0.04, 0.3, u) * (1 - sst(0.78, 1, u)); k._ucBX = Q[C.bX];   // topa doğru daha uzağa atılır (pençe topa değsin)
       Q[C.sq] = -0.12 * bump(u, 0.12, 0.45) - 0.12 * hazir - 0.1 * bump(u, 0.46, 0.58);
       Q[C.mutlu] = 1;
       return;
@@ -55,7 +58,8 @@
     }
     if (tip === 'penguen') {   // torpido gibi karnının üstünde uçar ve buzda kayar gibi kayar
       const don = sst(0.0, 0.12, u) * (1 - sst(0.82, 1, u)), yatP = sst(0.04, 0.22, u) * (1 - sst(0.8, 0.97, u));
-      Q[C.bRY] = yon * 1.0 * don; Q[C.bRX] = 1.5 * yatP;   // tam yana değil çapraz (sahaya doğru): yayın kamerasında torpido gövdesi görünsün
+      Q[C.bRY] = yon * 1.0 * don; Q[C.bRX] = 1.5 * yatP;
+      Q[C.bX] = yon * 0.45 * sst(0.04, 0.3, u) * (1 - sst(0.78, 1, u)); k._ucBX = Q[C.bX];   // kısa gövde: topa daha uzağa atılır (eldiven/yüzgeç topa değsin)   // tam yana değil çapraz (sahaya doğru): yayın kamerasında torpido gövdesi görünsün
       Q[C.bY] = ucusY(u, piv, piv * 1.05 + 0.65 * yuk, boy * 0.16, 0.06, 0.22, 0.42, 0.8);
       Q[C.aLZ] = 0.4 + 2.3 * yatP; Q[C.aRZ] = -0.4 - 2.3 * yatP; Q[C.aLX] = Q[C.aRX] = 0;
       Q[C.tLX] = Q[C.tRX] = 0.6 * yatP; Q[C.kRX] = -1.0 * yatP; Q[C.sq] = -0.1 * hazir - 0.08 * bump(u, 0.44, 0.56) + 0.05 * bump(u, 0.12, 0.4);
@@ -65,7 +69,10 @@
     // insansılar + ayı + tavşan: yana tam boy uçuş
     const tepe = piv * 0.95 + 0.08 + yuk * boy * 0.75 + (tip === 'tavsan' ? 0.15 : 0), yer = boy * 0.17;
     Q[C.bY] = ucusY(u, piv, tepe, yer, 0.06, 0.22, 0.42, 0.8);
-    Q[C.bX] = yon * 0.3 * sst(0.04, 0.3, u) * (1 - sst(0.78, 1, u));
+    // topa uzanma: kurtarış, kaleci topa ~1,2 m kala sayılıyor → kısa gövdeliler (penguen, ayıcık) daha uzağa atılır ki eldiven topa değsin
+    const uzak = 0.3 + (tip === 'penguen' ? 0.3 : tip === 'ayi' ? 0.22 : tip === 'tavsan' ? 0.06 : 0.1);
+    Q[C.bX] = yon * uzak * sst(0.04, 0.3, u) * (1 - sst(0.78, 1, u));
+    k._ucBX = Q[C.bX];
     Q[C.bRZ] = -yon * (1.48 * yat + 0.1 * bump(u, 0.4, 0.55));
     // yayın kamerasından yana dalış derinlikte kısalıyor (dik görünüyor): gövde sahaya doğru çapraz uzansın → uçan beden ekranda yatay okunur
     Q[C.bRY] = -yon * 0.55 * yat;
@@ -139,26 +146,31 @@
 
   // ══════════ KALK (yerden hızla kalkış) ══════════
   function kalkPoz(k, Q, t, o) {
-    const u = t / SURE.kalk, yon = yonOf(o), tip = k.tip, boy = k.boy, piv = boy * 0.45;
+    const u = t / SURE.kalk, tip = k.tip, boy = k.boy, piv = boy * 0.45;
     Q.set(REST);
-    const yat = 1 - sst(0.05, 0.55, u), diz = bump(u, 0.15, 0.85), hop = bump(u, 0.62, 0.95);
+    // başlangıçta ne kadar yerde yatıyor: uçarak kurtarış kendi kalkışının ortasında kesildiyse oradan devam et (yere geri yatıp ikinci kez kalkmasın)
+    const bas0 = (k.zaman || 0) - t;
+    if (k._kalkBas == null || Math.abs(bas0 - k._kalkBas) > 0.05) { k._kalkBas = bas0; k._kalkA = (k._ucZ != null && Math.abs(bas0 - k._ucZ) < 0.12) ? 1 - sst(0.79, 0.97, k._ucU || 0) : 1; k._kalkYon = (k._ucZ != null && Math.abs(bas0 - k._ucZ) < 3) ? (k._ucYon || 1) : 1; k._kalkX = (k._ucZ != null && Math.abs(bas0 - k._ucZ) < 0.12) ? (k._ucBX || 0) : 0; }
+    const A = k._kalkA, yon = (o && o.yon) ? yonOf(o) : (k._kalkYon || 1);   // oyun 'kalk'a yön vermiyor: uçuşun yattığı yana göre kalk (ters yana dönüp sıçramasın)
+    const yat = A * (1 - sst(0.05, 0.55, u)), diz = (0.35 + 0.65 * A) * bump(u, 0.15, 0.85), hop = bump(u, 0.62, 0.95);
     const yer = (tip === 'bilbo' ? 0.12 : tip === 'penguen' ? boy * 0.16 : boy * 0.17);
-    Q[C.bY] = (yer - piv) * (1 - sst(0.1, 0.7, u)) + 0.06 * hop;
+    Q[C.bY] = (yer - piv) * A * (1 - sst(0.1, 0.7, u)) + 0.06 * hop;
     Q[C.mutlu] = 0.6 + 0.4 * hop; Q[C.sq] = -0.06 * bump(u, 0.5, 0.7) + 0.06 * hop;
-    if (tip === 'bilbo') { Q[C.bRZ] = -yon * 1.15 * yat; Q[C.bRY] = yon * 1.4 * (1 - sst(0.2, 0.9, u)); return; }
-    if (tip === 'penguen') { Q[C.bRX] = 1.5 * yat; Q[C.aLZ] = 0.4 + 2 * yat; Q[C.aRZ] = -Q[C.aLZ]; Q[C.tLX] = Q[C.tRX] = 0.6 * yat; return; }
+    Q[C.bX] = (k._kalkX || 0) * (1 - sst(0.0, 0.7, u));   // uçuşun yana uzanmış yerinden kalkar (gövde yana sıçramasın)
+    if (tip === 'bilbo') { Q[C.bRZ] = -yon * 1.15 * yat; Q[C.bRY] = yon * 1.4 * A * (1 - sst(0.2, 0.9, u)); Q[C.bZ] = 0.22 * yat; return; }
+    if (tip === 'penguen') { Q[C.bRX] = 1.5 * yat; Q[C.bRY] = yon * A * (1 - sst(0.2, 0.9, u)); Q[C.aLZ] = 0.4 + 2 * yat; Q[C.aRZ] = -Q[C.aLZ]; Q[C.tLX] = Q[C.tRX] = 0.6 * yat; return; }
     if (tip === 'piril') { Q[C.kanat] = 1; return; }
-    Q[C.bRZ] = -yon * 1.48 * yat; Q[C.bRX] = 0.45 * diz;
+    Q[C.bRZ] = -yon * 1.48 * yat; Q[C.bRY] = -yon * 0.55 * yat; Q[C.bRX] = 0.45 * diz;   // uçuştaki sahaya çapraz duruştan kalkar (dönüş sıçramasın)
     Q[C.tLX] = -1.1 * diz; Q[C.sL] = 1.6 * diz; Q[C.tRX] = -0.5 * diz; Q[C.sR] = 0.9 * diz;
     Q[C.aLX] = Q[C.aRX] = -0.6 * diz; Q[C.aLZ] = 0.14 + 0.6 * hop; Q[C.aRZ] = -0.14 - 0.6 * hop; Q[C.kRZ] = yon * 0.45 * yat; Q[C.kRX] = -0.2 * hop;
   }
-  function kalkBilbo(k, t) { const u = t / SURE.kalk, y = 1 - sst(0.05, 0.55, u); return { on: -0.8 * y, arka: 0.4 * y, bas: 0, ic: 0 }; }
+  function kalkBilbo(k, t) { const u = t / SURE.kalk, y = (k._kalkA != null ? k._kalkA : 1) * (1 - sst(0.05, 0.55, u)); return { on: -0.8 * y, arka: 0.4 * y, bas: 0, ic: 0 }; }
 
   // ══════════ UÇAN KAFA ══════════
   function ucanKafa(k, Q, t, o) {
     const u = t / SURE.ucan_kafa, yon = yonOf(o), yuk = yukOf(o), tip = k.tip, boy = k.boy, piv = boy * 0.45;
     Q.set(REST);
-    const hazir = bump(u, 0, 0.14), yat = sst(0.06, 0.24, u) * (1 - sst(0.72, 0.92, u)), kalk = bump(u, 0.7, 1);
+    const hazir = bump(u, 0, 0.12), yat = sst(0.04, 0.2, u) * (1 - sst(0.72, 0.92, u)), kalk = bump(u, 0.7, 1);   // erken yatar: temastan önce top göğsün önünden geçmesin, baş öne uzansın
     const temas = 0.28, carp = bump(u, temas - 0.04, temas + 0.12), geri = sst(0.12, 0.24, u) * (1 - sst(0.24, 0.3, u));
     Q[C.mutlu] = 0.5 + 0.5 * sst(0.26, 0.34, u);
     if (tip === 'piril') {   // süzülerek ileri atılır, başla vurur, havada kalır
@@ -174,7 +186,7 @@
     Q[C.bY] = ucusY(u, piv, tepe, yer, 0.1, 0.28, 0.5, 0.76);
     Q[C.bRX] = 1.5 * yat + 0.35 * hazir + 0.12 * carp - 0.2 * geri;
     Q[C.bRZ] = -yon * 0.15 * yat;
-    Q[C.bZ] = 0.2 * sst(0.08, 0.3, u) * (1 - sst(0.7, 1, u));
+    Q[C.bZ] = 0.2 * sst(0.05, 0.26, u) * (1 - sst(0.7, 1, u));
     // baş: uçarken öne bakar (gövde yatık, baş kalkık), temasta öne çakar
     Q[C.kRX] = -1.0 * yat + 0.45 * carp - 0.45 * geri; Q[C.cRX] = -0.25 * yat + 0.15 * carp;
     // kollar: uçarken geride-yanda (kanat gibi), inişte öne uzanıp kayar, kalkarken yere iter

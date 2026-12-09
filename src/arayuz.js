@@ -195,6 +195,39 @@
 
   // ---------- DOM kurulum ----------
   var K = {}; // öğeler
+  var sonMenuDokunusu = null;
+  function menuDugmesi(dugme, uygula, uygunHedef) {
+    var parmak = null;
+    function uygun(hedef) {
+      return dugme.contains(hedef) && (!uygunHedef || uygunHedef(hedef));
+    }
+    dugme.addEventListener('pointerdown', function (e) {
+      if (!uygun(e.target)) return;
+      if (e.pointerType === 'mouse') { sonMenuDokunusu = null; return; }
+      if (parmak !== null || e.button !== 0) return;
+      parmak = e.pointerId;
+      try { dugme.setPointerCapture(parmak); } catch (_) {}
+      e.preventDefault();
+    });
+    dugme.addEventListener('pointerup', function (e) {
+      if (parmak !== e.pointerId) return;
+      parmak = null;
+      e.preventDefault();
+      sonMenuDokunusu = { x: e.clientX, y: e.clientY, an: performance.now() };
+      // Yakalanmış olay sürüklemede de düğmeye döner. Parmağın gerçekten kalktığı öğeyi denetle.
+      if (uygun(D.elementFromPoint(e.clientX, e.clientY))) uygula(e);
+    });
+    function iptal(e) { if (parmak === e.pointerId) parmak = null; }
+    dugme.addEventListener('pointercancel', iptal);
+    dugme.addEventListener('lostpointercapture', iptal);
+    dugme.addEventListener('click', function (e) {
+      if (!uygun(e.target)) return;
+      // Safari aynı dokunuşun click olayını yeni açılan perdeye de yollayabilir.
+      if (e.detail && sonMenuDokunusu && performance.now() - sonMenuDokunusu.an < 750 &&
+          Math.hypot(e.clientX - sonMenuDokunusu.x, e.clientY - sonMenuDokunusu.y) < 18) return;
+      uygula(e);
+    });
+  }
   function dugmeOlay(e, ad) {
     yay('arayuzDokun', { ne: ad });
     // hafif tık sesi (rakip kartı kendi sesini çalar; pas/şut oyun sesleriyle duyulur)
@@ -210,16 +243,23 @@
 
   function kur() {
     var kok = el('div', 'ff-ui', '', D.body); kok.id = 'ff-ui'; K.kok = kok;
+    // Odak bir düğmedeyken boşluk tuşu düğmeyi çalıştırır; sahadaki şut girdisine iletilmez.
+    function dugmeKlavyesi(e) {
+      if (e.code === 'Space' && e.target.closest('button')) e.stopPropagation();
+    }
+    kok.addEventListener('keydown', dugmeKlavyesi);
+    kok.addEventListener('keyup', dugmeKlavyesi);
     // ---- giriş ekranı ----
     var b = el('div', 'ff-ekran ff-baslik', '', kok); K.baslik = b;
-    var logo = el('div', 'ff-logo', '', b);
+    var menu = el('div', 'ff-giris-duzen', '', b);
+    var logo = el('div', 'ff-logo', '', menu);
     el('div', 'ff-logo-yildizlar', '<svg viewBox="0 0 600 220" preserveAspectRatio="none">' +
       '<path d="' + yildizYol(40, 60, 26, 11) + '" class="y1"/><path d="' + yildizYol(565, 48, 22, 9) + '" class="y2"/>' +
       '<path d="' + yildizYol(80, 180, 15, 6) + '" class="y3"/><path d="' + yildizYol(525, 175, 17, 7) + '" class="y1"/>' +
       '<path d="' + yildizYol(300, 16, 12, 5) + '" class="y2"/></svg>', logo);
     el('div', 'ff-logo-ust', '<span>F</span><span>E</span><span>Z</span><span>A</span>', logo);
     el('div', 'ff-logo-alt', '<span>F</span><span>U</span><span>T</span><span>B</span><span class="ff-logo-top">' + SVG.top() + '</span><span>L</span>', logo);
-    var kartlar = el('div', 'ff-kartlar', '', b); K.kartlar = [];
+    var kartlar = el('div', 'ff-kartlar', '', menu); K.kartlar = [];
     RAKIPLER.forEach(function (R, i) {
       var k = el('button', 'ff-kart', '', kartlar);
       k.type = 'button'; k.setAttribute('aria-label', R.id); k.dataset.rakip = R.id;
@@ -231,14 +271,14 @@
       k.addEventListener('click', function () { rakipSec(R.id, true); rakipSesi(R.id); dugmeOlay(null, 'rakip'); });
       K.kartlar.push({ el: k, id: R.id, resim: res });
     });
-    var basla = el('button', 'ff-basla', '<span class="ff-basla-ic">' + SVG.oynat() + '</span>', b);
+    var basla = el('button', 'ff-basla', '<span class="ff-basla-ic">' + SVG.oynat() + '</span>', menu);
     basla.type = 'button'; basla.setAttribute('aria-label', 'basla');
     basla.addEventListener('click', baslat);
     // BAŞLA'nın iki yanında: solda Feza'nın takımı, sağda seçilen rakip
-    var tb = el('div', 'ff-takim ff-takim-biz', '', b);
+    var tb = el('div', 'ff-takim ff-takim-biz', '', menu);
     K.takimRes = el('div', 'ff-takim-res', '', tb);
     el('div', 'ff-takim-arma', SVG.arma('biz'), tb);
-    var tr = el('div', 'ff-takim ff-takim-onlar', '', b);
+    var tr = el('div', 'ff-takim ff-takim-onlar', '', menu);
     K.rakipRes = el('div', 'ff-takim-res', '', tr);
     K.rakipArma = el('div', 'ff-takim-arma', SVG.arma(S.rakip), tr);
     K.basla = basla;
@@ -283,7 +323,7 @@
     K.ses = el('button', 'ff-kucuk ff-ses-d', SVG.ses(), sag); K.ses.type = 'button'; K.ses.setAttribute('aria-label', 'ses');
     K.ses.addEventListener('click', function () { sesAyarla(!S.sesAcik); dugmeOlay(null, 'ses'); });
     K.molaD = el('button', 'ff-kucuk ff-mola-d', SVG.mola(), sag); K.molaD.type = 'button'; K.molaD.setAttribute('aria-label', 'mola');
-    K.molaD.addEventListener('click', function () { molaAc(); dugmeOlay(null, 'mola'); });
+    menuDugmesi(K.molaD, function () { molaAc(); dugmeOlay(null, 'mola'); });
     // PAS / ŞUT
     var kd = el('div', 'ff-kontrol', '', kok); K.kontrol = kd;
     K.pas = el('div', 'ff-dugme ff-pas', '<div class="ff-dugme-ic"><div class="ff-ikon ff-ikon-pas">' + SVG.pas() + '</div><div class="ff-ikon ff-ikon-kap">' + SVG.kap() + '</div></div>', kd);
@@ -323,23 +363,36 @@
     K.pArmaOnlar = el('div', 'ff-perde-arma', SVG.arma(S.rakip), ps);
     el('div', 'ff-devre-nokta ff-buyuk', '<i class="dolu"></i><i></i>', pk);
     K.perdeD = el('button', 'ff-yuvarlak ff-yesil ff-buyuk-d ff-nabiz', SVG.oynat(), pk); K.perdeD.type = 'button'; K.perdeD.setAttribute('aria-label', 'devam');
-    K.perdeD.addEventListener('click', function () { devreDevam(); dugmeOlay(null, 'devam'); });
+    menuDugmesi(K.perdeD, function () { devreDevam(); dugmeOlay(null, 'devam'); });
 
     // ---- mola ----
     var md = el('div', 'ff-ekran ff-mola', '', kok); K.mola = md;
     var mk = el('div', 'ff-kutu ff-mola-kutu', '', md);
     var m1 = el('button', 'ff-yuvarlak ff-yesil ff-buyuk-d', SVG.oynat(), mk); m1.type = 'button'; m1.setAttribute('aria-label', 'devam');
-    var m2 = el('button', 'ff-yuvarlak ff-mavi', SVG.yeniden(), mk); m2.type = 'button'; m2.setAttribute('aria-label', 'yeniden');
-    var m3 = el('button', 'ff-yuvarlak ff-turuncu', SVG.ev(), mk); m3.type = 'button'; m3.setAttribute('aria-label', 'giris');
-    m1.addEventListener('click', function () { molaKapat(); dugmeOlay(null, 'devam'); });
-    m2.addEventListener('click', function () { molaKapat(true); macBaslat(); dugmeOlay(null, 'yeniden'); });
-    m3.addEventListener('click', function () { molaKapat(true); girise(); dugmeOlay(null, 'giris'); });
+    // ▶ büyük ve tek başına üstte; yeniden/ev/ses küçük ve aşağıda ayrı sırada (rastgele dokunuş maçı baştan başlatmasın)
+    var mAlt = el('div', 'ff-mola-alt', '', mk);
+    var m2 = el('button', 'ff-yuvarlak ff-mavi', SVG.yeniden(), mAlt); m2.type = 'button'; m2.setAttribute('aria-label', 'yeniden');
+    var m3 = el('button', 'ff-yuvarlak ff-turuncu', SVG.ev(), mAlt); m3.type = 'button'; m3.setAttribute('aria-label', 'giris');
+    menuDugmesi(m1, function () { molaKapat(); dugmeOlay(null, 'devam'); });
+    // baştan-başla / ev yalnız görünen dairenin içine dokununca (kenara sürtünen rastgele dokunuş maçı kaybettirmesin)
+    function daireIci(e, d) {
+      if (e.type === 'click' && e.detail === 0) return true;
+      var r = d.getBoundingClientRect(), dx = e.clientX - (r.left + r.width / 2), dy = e.clientY - (r.top + r.height / 2);
+      return Math.sqrt(dx * dx + dy * dy) <= r.width * 0.42;
+    }
+    menuDugmesi(m2, function (e) { if (!daireIci(e, m2)) return; molaKapat(true); macBaslat(); dugmeOlay(null, 'yeniden'); });
+    menuDugmesi(m3, function (e) { if (!daireIci(e, m3)) return; molaKapat(true); girise(); dugmeOlay(null, 'giris'); });
+    // kutunun dışına (karartılmış alana) dokunmak = maça devam
+    menuDugmesi(md, function () { if (S.molaAcik) { molaKapat(); dugmeOlay(null, 'devam'); } }, function (hedef) { return hedef === md; });
+    // ses düğmesi maç sırasında üstte gizli (çocuk yanlışlıkla kapatmasın); molada burada
+    K.sesM = el('button', 'ff-kucuk ff-ses-d ff-mola-ses', SVG.ses(), mAlt); K.sesM.type = 'button'; K.sesM.setAttribute('aria-label', 'ses');
+    menuDugmesi(K.sesM, function () { sesAyarla(!S.sesAcik); dugmeOlay(null, 'ses'); });
 
     // ---- maç sonu / kupa ----
     var sn = el('div', 'ff-ekran ff-son', '', kok); K.son = sn;
     var kon = el('div', 'ff-konfeti', '', sn);
     var renk = ['#ff8a1f', '#ffd93b', '#3e7bff', '#ff5d8f', '#44d17a', '#a46bff'];
-    for (var i = 0; i < 36; i++) {
+    for (var i = 0; i < 20; i++) { // 3B konfeti de var: ekran konfetisi az ve küçük (sade)
       var c = el('i', i % 3 === 0 ? 'yuv' : '', '', kon);
       c.style.left = (Math.random() * 100).toFixed(1) + '%';
       c.style.background = renk[i % renk.length];
@@ -358,6 +411,16 @@
     s1.addEventListener('click', function () { macBaslat(); dugmeOlay(null, 'yeniden'); });
     s2.addEventListener('click', function () { girise(); dugmeOlay(null, 'giris'); });
 
+    // uygulamadan çıkınca (ana ekran, başka uygulama) maç molada beklesin; dönünce çocuk ▶ ile sürdürür
+    var gizlendi = false;
+    function gizlenince() {
+      var gizli = D.hidden || D.visibilityState === 'hidden';
+      if (gizli) gizlendi = true;
+      if (gizlendi && kontrolAcik()) guvenli(molaAc);   // tekrar/tanıtım anında gizlendiyse dönüşte molaya al
+      if (!gizli) gizlendi = false;
+    }
+    D.addEventListener('visibilitychange', gizlenince);
+    W.addEventListener('pagehide', function () { if (kontrolAcik()) guvenli(molaAc); });
     rakipSec(S.rakip, false);
     sesGoster();
     joystickBagla();
@@ -506,7 +569,7 @@
     });
     sesGoster();
   }
-  function sesGoster() { K.ses.classList.toggle('kapali', !S.sesAcik); }
+  function sesGoster() { K.ses.classList.toggle('kapali', !S.sesAcik); if (K.sesM) K.sesM.classList.toggle('kapali', !S.sesAcik); }
 
   // ---------- durum ekranları ----------
   var sonZaman = null, golZaman = null, altinZaman = null;
@@ -787,6 +850,16 @@
     S.kontrolPoz = h.kontrolPoz || kontrolPozBul(O);
     return h;
   }
+  // şut ipucu: top bizde ve rakip kalesine yakınken ~1 sn şut basılmazsa ŞUT düğmesi nabız gibi parlar (joystick basılıyken de)
+  var ipT = 0, ipAcik = false, ipBiz = 0;
+  function sutIpucu() {
+    var Gi = W.GIRDI, kp = S.kontrolPoz, simdi = performance.now();
+    if (S.sahip === 'biz') ipBiz = simdi;   // top sahipliği anlık gidip gelir: kısa boşluklarda (0,6 sn) bizde say
+    var uygun = S.durum === 'oyun' && !S.molaAcik && !S.yildizHazir && S.sahip !== 'onlar' && simdi - ipBiz < 600 && kp && kp.x > 5 && !(S.sutBas || (Gi && Gi.sut));
+    if (!uygun) { ipT = 0; if (ipAcik) { ipAcik = false; K.sut.classList.remove('ipucu'); } return; }
+    if (!ipT) ipT = simdi;
+    if (!ipAcik && simdi - ipT > 1100) { ipAcik = true; K.sut.classList.add('ipucu'); }
+  }
   function guncelle() {
     if (!K.kok) return;
     var h = hudOku();
@@ -813,6 +886,7 @@
     }
     ogretGuncelle();
     tekrarGuncelle();
+    sutIpucu();
     // pas / kap simgesi
     // top çekişmede gidip gelirken düğme yanıp sönmesin: yeni durum ~0,25 sn sürerse değişir
     var sh = S.sahip === 'onlar' ? 'onlar' : 'biz';
@@ -864,7 +938,9 @@
           var sx = rc.left + (V3.x * 0.5 + 0.5) * rc.width, sy = rc.top + (-V3.y * 0.5 + 0.5) * rc.height;
           // HUD'la çakışırsa: önce yana (oyuncuyu gösterir), sonra ayağın altına; hiçbiri olmazsa gizle
           hudKutuTazele();
-          var tx = sx, ty = sy, aci = 0, ok = !carpar(sx - 26, sy - 72, sx + 26, sy + 2);
+          // titreme olmasın: yana/alta geçtiyse başın üstüne ancak HUD'dan belirgin (24 px) uzaklaşınca döner
+          var pay = K.isaret._mod ? 24 : 0;
+          var tx = sx, ty = sy, aci = 0, ok = !carpar(sx - 26 - pay, sy - 72 - pay, sx + 26 + pay, sy + 2);
           if (!ok) { tx = sx + 20; ty = sy + 42; aci = 90; ok = !carpar(tx - 2, ty - 26, tx + 72, ty + 26); }
           if (!ok) { tx = sx - 20; ty = sy + 42; aci = -90; ok = !carpar(tx - 72, ty - 26, tx + 2, ty + 26); }
           if (!ok) {
@@ -874,7 +950,7 @@
           }
           if (ok) {
             K.isaret.style.transform = 'translate(' + tx.toFixed(0) + 'px,' + ty.toFixed(0) + 'px)' + (aci ? ' rotate(' + aci + 'deg)' : '');
-            goster = true;
+            goster = true; K.isaret._mod = aci;
           }
         }
       }

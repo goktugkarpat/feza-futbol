@@ -153,11 +153,23 @@ function surelerGuncelle() {
 var joyId = null;
 function joyBitir() { joyId = null; GIRDI.joy.aktif = false; GIRDI.ekranX = GIRDI.ekranY = 0; }
 var dugmeIdleri = {};   // pointerId -> düğme adı
+var DUGME_SEC = ['#ff-pas', '#btn-pas', '#ff-sut', '#btn-sut'];
 function dugmeBul(hedef, x, y) {
   var el = hedef && hedef.closest ? hedef.closest('#ff-pas,#btn-pas,#ff-sut,#btn-sut,[data-ff-dugme]') : null;
   if (el) {
     var ad = el.getAttribute('data-ff-dugme') || (/sut/.test(el.id) ? 'sut' : /pas/.test(el.id) ? 'pas' : null);
     return ad === 'pas' || ad === 'sut' ? ad : 'diger';
+  }
+  // küçük parmak düğmenin hemen yanına bastıysa: en yakın düğme (kenardan 34 px'e kadar) sayılır
+  if (oyunda() && x > innerWidth * 0.5 && !etkilesimli(hedef)) {
+    var en = null, enD = 34;
+    for (var i = 0; i < DUGME_SEC.length; i++) {
+      var de = document.querySelector(DUGME_SEC[i]); if (!de || getComputedStyle(de).visibility === 'hidden') continue;
+      var r = de.getBoundingClientRect(); if (r.width < 10) continue;
+      var cx = (r.left + r.right) / 2, cy = (r.top + r.bottom) / 2, dd = Math.hypot(x - cx, y - cy) - Math.min(r.width, r.height) / 2;
+      if (dd < enD) { enD = dd; en = /sut/.test(DUGME_SEC[i]) ? 'sut' : 'pas'; }
+    }
+    if (en) return en;
   }
   // arayüz düğmeleri yoksa: sağ alt bölgeler
   if (!document.querySelector('#ff-pas,#btn-pas,#ff-sut,#btn-sut') && oyunda()) {
@@ -174,10 +186,14 @@ function oyunda() { var d = FUTBOL.durumu; return d === 'oyun' || d === 'altin' 
 window.addEventListener('pointerdown', function (e) {
   // gol tekrarı: ekrana dokununca atlanır (düğmeler kendi işini yapar)
   if (tk.aktif && !(e.target && e.target.closest && e.target.closest('button,[data-tikla],[role=button]'))) {
-    tekrarAtla(); if (e.pointerType !== 'mouse') e.preventDefault(); return;
+    // ilk ~0,8 sn'deki dokunuşlar (sevinçle ekrana vuran çocuk) tekrarı atlatmaz; sonra dokunuş atlar
+    if (ZAMAN.gercekT - tk.basT > 0.8) tekrarAtla();
+    if (e.pointerType !== 'mouse') e.preventDefault(); return;
   }
   var ad = dugmeBul(e.target, e.clientX, e.clientY);
   if (ad === 'pas' || ad === 'sut') {
+    // aynı düğme hâlâ basılı sayılıyorsa (kaybolan parmak kalkışı / ikinci parmak): önce bırak → yeni basış kaçmaz, düğme takılı kalmaz
+    if (GIRDI.d[ad].tutuluyor) { for (var pid in dugmeIdleri) if (dugmeIdleri[pid] === ad) delete dugmeIdleri[pid]; GIRDI.dugme(ad, false); }
     dugmeIdleri[e.pointerId] = ad; GIRDI.dugme(ad, true); GIRDI.kaynak = 'dokunma';
     if (e.pointerType !== 'mouse') e.preventDefault();
     return;
@@ -196,8 +212,9 @@ window.addEventListener('pointermove', function (e) {
   j.x = e.clientX; j.y = e.clientY;
   var dx = j.x - j.ox, dy = j.y - j.oy, d = Math.hypot(dx, dy);
   if (d > R) { j.ox = j.x - dx / d * R; j.oy = j.y - dy / d * R; dx = j.x - j.ox; dy = j.y - j.oy; d = R; }
+  // küçük parmak: kısa sürükleme yeter — yarıçapın ~%62'sinde (≈43 px) tam hız; ölü bölge küçük titremeleri yutar
   var n = d / R, olu = 0.12;
-  var g = n < olu ? 0 : Math.min(1, (n - olu) / (1 - olu));
+  var g = n < olu ? 0 : Math.min(1, (n - olu) / (0.62 - olu));
   GIRDI.ekranX = d > 0 ? dx / d * g : 0; GIRDI.ekranY = d > 0 ? dy / d * g : 0;
   if (e.pointerType !== 'mouse') e.preventDefault();
 }, { capture: true, passive: false });
@@ -271,7 +288,7 @@ var kam = {
   uzak: 17.5, uzakHiz: 0, aci: KAM_ACI * Math.PI / 180, aciHiz: 0,
   odakK: 0, odakKHiz: 0, odak: null, odakSure: 0, odakUzak: 7, odakAci: 22 * Math.PI / 180, odakYon: 0,
   odakNokta: new V(), agNokta: new V(), sonraki: null, sonrakiO: null, gecisT: 0, gecisPoz: new V(), gecisBak: new V(), sonBak: new V(), odakTur: null, odakBakY: 0.7, sarsGuc: 0, sarsSure: 0, sarsT: 0,
-  sonOdakEmri: -1, odakYonTaban: 0
+  sonOdakEmri: -1, odakYonTaban: 0, emX: 0, emZ: 0
 };
 var _topV = new V(), _tvel = new V(), _ist = new V(), _poz = new V(), _bak = new V(), _tmp = new V(), _odakPoz = new V();
 // vurgu: uçarak kurtarış / uçan kafa anında kısa, yumuşak yaklaşma (kaleci/kafacı + top birlikte); oyun durmaz, kontrol edilen oyuncu kadrajda kalır
@@ -378,6 +395,7 @@ var KAMERA = {
   guncelle: kameraGuncelle
 };
 
+function tasma(v, ust, alt) { return v > ust ? v - ust : v < alt ? v - alt : 0; }
 function kameraGuncelle(dt) {
   if (dt <= 0) return;
   dt = Math.min(dt, 0.1);
@@ -472,6 +490,8 @@ function kameraGuncelle(dt) {
   // ön yumuşatma: top sahibi değişince / vuruşta istenen nokta birden metrelerce sıçrar; yay bunu ani bir silkinmeyle izlerdi.
   // Önce kısa bir süzgeçten geçir (kare hızından bağımsız), sonra yay → kamera hiç silkinmeden, akıcı kayar.
   var sz = golSonu ? 1 : 1 - Math.exp(-(6 + 14 * kenar) * dt);   // gol sonrası orta noktaya dönüş eskisi kadar çabuk
+  if (kam._ani) { kam.emX = kam.emZ = 0; }
+  _ist.x += kam.emX; _ist.z += kam.emZ;   // kenar emniyetinin yumuşak kaydırması
   kam.ist.x += (_ist.x - kam.ist.x) * sz; kam.ist.z += (_ist.z - kam.ist.z) * sz;
   kam.istUzak += (istUzak - kam.istUzak) * (1 - Math.exp(-3 * dt));
   var r = yay(kam.hedef.x, kam.ist.x, kam.hedefHiz.x, w, dt); kam.hedef.x = r[0]; kam.hedefHiz.x = r[1];
@@ -526,21 +546,40 @@ function kameraGuncelle(dt) {
   }
   kamera.position.copy(_poz);
   kamera.lookAt(_bak);
-  // emniyet: maç akarken top (yüksek top / uzun yumruk-degaj dahil) ekrandan çıkmak üzereyse kadrajı o yöne kaydır
+  // emniyet: maç akarken top (yüksek top / uzun yumruk-degaj dahil) ya da çocuğun yönettiği oyuncu ekran kenarına yaklaşırsa kadraj o yöne kayar.
+  // İki kademe: kenara yaklaşınca YUMUŞAK (kalıcı küçük kaydırma, yay üstünden süzülür → silkinme yok);
+  // yalnız gerçekten taşmak üzereyken (çok hızlı top) aynı karede SERT düzeltme.
+  var emnK = 1 - Math.exp(-6 * dt), emnS = Math.exp(-0.9 * dt);
   if ((durum === 'oyun' || durum === 'altin') && kam.odakK < 0.05 && kam.gecisT <= 0) {
     kamera.updateMatrixWorld();
     _tmp.copy(_topV).project(kamera);
     if (_tmp.z < 1) {
-      var tamY = Math.tan(kamera.fov * Math.PI / 360) * uz, dx = 0, dz = 0;
-      if (_tmp.x > 0.86) dx = (_tmp.x - 0.86) * tamY * kamera.aspect; else if (_tmp.x < -0.86) dx = (_tmp.x + 0.86) * tamY * kamera.aspect;
-      if (_tmp.y > 0.74) dz = -(_tmp.y - 0.74) * tamY * 1.3; else if (_tmp.y < -0.86) dz = -(_tmp.y + 0.86) * tamY * 1.3;
+      var tamY = Math.tan(kamera.fov * Math.PI / 360) * uz, gX = tamY * kamera.aspect, gZ = tamY * 1.3;
+      var kq = FUTBOL.kontrolPoz, kVar = kq && typeof kq.x === 'number' && !BAYRAK.kpYok;
+      if (kVar) { _vn.set(kq.x, 0.5, kq.z).project(kamera); if (_vn.z >= 1) kVar = false; }
+      // yumuşak kademe
+      var sx = tasma(_tmp.x, 0.78, -0.78), sz2 = tasma(_tmp.y, 0.66, -0.8);
+      if (kVar) {
+        var kx = tasma(_vn.x, 0.86, -0.86);
+        // oyuncuya doğru kayarken top karşı kenardan çıkmasın
+        if (kx > 0) kx = Math.min(kx, Math.max(0, _tmp.x - sx + 0.8)); else if (kx < 0) kx = Math.max(kx, Math.min(0, _tmp.x - sx - 0.8));
+        if (kaleIste && kx < 0) kx = 0;   // hücumda oyuncu için kaleyi kadrajdan atma
+        if (!sx) sx = kx;
+      }
+      if (sx) kam.emX += sx * gX * emnK; else kam.emX *= emnS;
+      if (sz2) kam.emZ -= sz2 * gZ * emnK; else kam.emZ *= emnS;
+      // sert kademe
+      var dx = tasma(_tmp.x, 0.9, -0.9) * gX, dz = -tasma(_tmp.y, 0.78, -0.9) * gZ;
       if (dx || dz) {
+        FUTBOL._kayma = (FUTBOL._kayma || 0) + 1;
         kam.hedef.x += dx; kam.hedef.z += dz; kam.ist.x += dx; kam.ist.z += dz;
+        kam.emX += dx; kam.emZ += dz;
         _poz.x += dx; _poz.z += dz; _bak.x += dx; _bak.z += dz;
         kamera.position.copy(_poz); kamera.lookAt(_bak);
       }
-    }
-  }
+    } else { kam.emX *= emnS; kam.emZ *= emnS; }
+  } else { kam.emX *= emnS; kam.emZ *= emnS; }
+  kam.emX = THREE.MathUtils.clamp(kam.emX, -8, 8); kam.emZ = THREE.MathUtils.clamp(kam.emZ, -5, 5);
   kam.sonBak.copy(_bak);
   kam._ani = false;
   onuKapatanlar(kam.odakK > 0.35 ? kam.odakNokta : null);
@@ -580,8 +619,9 @@ function onuKapatanlar(hedef) {
   if (!liste) return;
   _d1.subVectors(hedef, kamera.position); var L = _d1.length(); if (L < 0.5) return; _d1.divideScalar(L);
   for (i = 0; i < liste.length; i++) {
-    var p = liste[i], g = p && p.k && p.k.grup; if (!g || !g.visible || !p.pos) continue;
-    _d2.set(p.pos.x, 0.7, p.pos.z).sub(kamera.position);
+    var p = liste[i], g = p && p.k && p.k.grup; if (!g || !g.visible) continue;
+    // görünen yer (tekrarda kayıttan gelen konum; maçta p.pos ile aynı)
+    _d2.set(g.position.x, 0.7, g.position.z).sub(kamera.position);
     var t = _d2.dot(_d1);                       // ışın boyunca uzaklık
     if (t <= 0 || t > L - 2.2) continue;         // hedefin yakınındakiler (takım) görünür kalsın
     var yan = Math.sqrt(Math.max(0, _d2.lengthSq() - t * t));
@@ -781,7 +821,7 @@ function tkBaslat() {
     tkYedek[o + 10] = k._vurdu ? 1 : 0; tkYedek[o + 11] = k.animBitti ? 1 : 0; tkYedek[o + 12] = g.visible ? 1 : 0;
     tkYedekAnim[i] = k.animAd || 'dur';
   }
-  tk.c = tk.bas; tk.aktif = true; tk.ilk = true; tk.agSallandi = false; tk.hAn = 0;
+  tk.c = tk.bas; tk.basT = ZAMAN.gercekT; tk.aktif = true; tk.ilk = true; tk.agSallandi = false; tk.hAn = 0;
   tk.kamTur = tk.yildiz ? 0 : kafaTk ? 2 : (tk.golSay++ % 2);
   tk.hiz = tk.yildiz ? 0.55 : 0.62;
   if (kafaTk) {
@@ -869,6 +909,7 @@ FUTBOL.tekrarAtla = KAMERA.tekrarAtla = tekrarAtla;
 OLAY.on('gol', function (g) {
   if (!g || g.takim !== 'biz' || tk.aktif || BAYRAK.tekrarYok) return;
   tk.golKare = tkKare; tk.yildiz = !!g.yildiz; tk.bekle = 1.0;
+  tk.golKim = g.kim || null;   // golü atan: tekrar boyunca kadrajda ve önü açık tutulur
   // kafa golü: son 2,5 sn içindeki kafa vuruşu (olay yayılmadıysa gol türünden)
   var kafa = g.tur ? (g.tur === 'kafa' || g.tur === 'ucanKafa') : (tkKare - tk.kafaKare < 150);
   tk.tur = kafa ? (g.tur === 'ucanKafa' || (g.tur !== 'kafa' && tk.kafaUcan) ? 'ucanKafa' : 'kafa') : (g.tur || null);
@@ -883,6 +924,12 @@ OLAY.on('durum', function (d) {
     try { var l = window.OYUN && OYUN.oyuncular && OYUN.oyuncular(); if (l) for (var i = 0; i < l.length; i++) if (l[i] && l[i].k && l[i].k.grup) l[i].k.grup.visible = true; } catch (e) { hata('görünürlük', e); }
   }
 });
+// golü atanın tekrardaki (kayıttan gelen) yeri; bilinmiyorsa null
+function tkGolcu() {
+  if (!tk.golKim || !tk.liste) return null;
+  for (var i = 0; i < tk.liste.length; i++) { var p = tk.liste[i]; if (p && p.kim === tk.golKim && p.k && p.k.grup) return p.k.grup.position; }
+  return null;
+}
 // tekrar kamerası: kalenin önü-yanından (yıldız şutunda hep) ya da yandan alçak açı; topu yumuşakça izler
 function tkKamera(dt) {
   var O = window.OYUN; if (!O || !O.top) return;
@@ -904,6 +951,14 @@ function tkKamera(dt) {
   if (tk.kamTur === 2) {   // orta gelirken de kafacı kadrajda; bakış biraz kaleye kayık → kale de görünür
     _tv.set(tk.kafaPos.x, 0.8, tk.kafaPos.z); _tmp.lerp(_tv, 0.4);
     _tmp.x += (SAHA_X - _tmp.x) * 0.15; _tmp.z *= 0.8;
+  } else {   // diğer tekrarlar: bakış biraz kaleye doğru → top kenarda/havadayken de kale (ve golcü) kadrajda, boş sahaya bakılmaz
+    _tmp.x += (SAHA_X - _tmp.x) * 0.22; _tmp.z *= 0.8;
+    // tekrarın ilk yarısında bakış golcüye de çekilir (top uzakta/havadayken bile kimin attığı görünsün), sonra topa bırakır
+    var gk = tkGolcu();
+    if (gk && tk.son > tk.bas) {
+      var ilerle = (tk.c - tk.bas) / Math.max(1, tk.golKare - tk.bas), w = 0.35 * Math.max(0, 1 - ilerle * 1.4);
+      if (w > 0) { _tv.set(gk.x, 0.9, gk.z); _tmp.lerp(_tv, w); }
+    }
   }
   if (tk.ilk) { tk.kamPoz.copy(_tp); tk.kamBak.copy(_tmp); tk.ilk = false; }
   tk.kamPoz.lerp(_tp, 1 - Math.exp(-3 * dt));
@@ -911,13 +966,28 @@ function tkKamera(dt) {
   kamera.position.copy(tk.kamPoz);
   kamera.lookAt(tk.kamBak);
   onuKapatanlar(tk.kamBak);
+  // golcü ile kamera arasındaki görüş çizgisine giren oyuncular gizlenir (her tekrar türünde: kahraman kimsenin arkasında kalmasın)
+  var gk2 = tk.kamTur === 2 ? null : tkGolcu();
+  if (gk2 && tk.liste) {
+    var L2 = tk.liste, cx2 = kamera.position.x, cz2 = kamera.position.z, sx2 = gk2.x - cx2, sz2 = gk2.z - cz2, sl2 = sx2 * sx2 + sz2 * sz2 || 1;
+    for (var j = 0; j < L2.length; j++) {
+      var p2 = L2[j], g2 = p2 && p2.k && p2.k.grup; if (!g2 || !g2.visible || p2.kim === tk.golKim) continue;
+      var u2 = ((g2.position.x - cx2) * sx2 + (g2.position.z - cz2) * sz2) / sl2, ex2 = cx2 + sx2 * u2 - g2.position.x, ez2 = cz2 + sz2 * u2 - g2.position.z;
+      if (u2 > 0.05 && u2 < 0.93 && ex2 * ex2 + ez2 * ez2 < 0.95 * 0.95) { g2.visible = false; gizli.push(g2); }
+    }
+  }
   // kafa golü tekrarı: kafacının önünde (kamera tarafında) duran oyuncular o an gizlenir → uçuş açıkça görünsün
   if (tk.kamTur === 2 && tk.liste) {
-    var kp = tk.kafaPos, L = tk.liste;
+    var kp = tk.kafaPos, L = tk.liste, kg = null;
+    for (var i = 0; i < L.length; i++) if (L[i] && L[i].kim === tk.kafaKim && L[i].k && L[i].k.grup) kg = L[i].k.grup.position;
+    // kafacının ŞU ANKİ yeri ile kamera arasındaki görüş çizgisine yakın (önünden geçen) oyuncular da gizlenir
+    var cx = kamera.position.x, cz = kamera.position.z, hx = kg ? kg.x : kp.x, hz = kg ? kg.z : kp.z, sx = hx - cx, sz = hz - cz, sl = sx * sx + sz * sz || 1;
     for (var i = 0; i < L.length; i++) {
       var p = L[i], g = p && p.k && p.k.grup; if (!g || !g.visible || p.kim === tk.kafaKim) continue;
       var gp = g.position;
-      if (gp.z > kp.z + 0.5 && gp.z < kamera.position.z - 0.5 && Math.abs(gp.x - kp.x) < 2.6) { g.visible = false; gizli.push(g); }
+      var u = ((gp.x - cx) * sx + (gp.z - cz) * sz) / sl, ex = cx + sx * u - gp.x, ez = cz + sz * u - gp.z;
+      var cizgide = u > 0.05 && u < 0.97 && ex * ex + ez * ez < 1.1 * 1.1;
+      if (cizgide || (gp.z > kp.z + 0.5 && gp.z < kamera.position.z - 0.5 && Math.abs(gp.x - kp.x) < 2.6)) { g.visible = false; gizli.push(g); }
     }
   }
 }

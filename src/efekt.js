@@ -194,6 +194,11 @@
       if (this.bill[i] && kam) {
         _q.copy(kam.quaternion); _q2.setFromAxisAngle(_zEks, this.rot[i3 + 2]); _q.multiply(_q2);
       } else { _e.set(this.rot[i3], this.rot[i3 + 1], this.rot[i3 + 2]); _q.setFromEuler(_e); }
+      // kameraya çok yaklaşan parça (yakın plan / kupa kamerası) ekranı kocaman bir lekeyle kapatmasın: 3 m içinde solar, 1,2 m içinde hiç çizilmez
+      if (kam) {
+        var kdx = this.p[i3] + ox - kam.position.x, kdy = this.p[i3 + 1] - kam.position.y, kdz = this.p[i3 + 2] + oz - kam.position.z, kd2 = kdx * kdx + kdy * kdy + kdz * kdz;
+        if (kd2 < 9) { var kd = Math.sqrt(kd2); a *= Math.max(0, (kd - 1.2) / 1.8); if (a <= 0) boy = 0; }
+      }
       _p.set(this.p[i3] + ox, this.p[i3 + 1], this.p[i3 + 2] + oz); _s.set(boy, boy, boy);
       _m.compose(_p, _q, _s); this.mesh.setMatrixAt(i, _m); this.alfa[i] = a * this.amax[i];
     }
@@ -241,6 +246,7 @@
   var kok, H = {}, golge, ayakGolge = null, iz, izGeo, izPoz, izAlfa, IZN = 28, izGecmis, kHalka, kYildiz, pHalka, darbe = [], agParla, direkCiz, direkPoz, balonlar;
   var durum = 'baslik', zaman = 0, buyukBitis = 0, buyukAd = '';
   var topOnce = new T.Vector3(), topHiz = new T.Vector3(), topVar = false, topHizBoy = 0;
+  var pasAdayKim = null, pasAdayT = 0;
   var izSifirla = false, hizliT = 0, yildizT = 0, pasBekle = null, pasHedefKim = null, pasT = 0, agT = 0, direkT = 0, kupaT = 0, kupaYagT = 0, kupaSpawn = 0;
   var sonAg = { x: 16, y: 1, z: 0, t: -9 }, temaBirikim = 0, yildizYuvalar = [0, 1, 2];
 
@@ -334,8 +340,8 @@
   function otParca(x, z, n, guc) {
     for (var i = 0; i < n; i++) H.kare.ekle({ x: x + rnd(-0.15, 0.15), y: 0.06, z: z + rnd(-0.15, 0.15), vx: rnd(-1.2, 1.2) * guc, vy: rnd(1.6, 2.8) * guc, vz: rnd(-1.2, 1.2) * guc, omur: rnd(0.45, 0.7), boy: rnd(0.07, 0.11), renk: sec(R.ot), yer: 9, donus: 14 });
   }
-  function puf(x, z, n, boy, renk) {
-    for (var i = 0; i < n; i++) { var a = Math.random() * 6.28, h = rnd(0.6, 1.4); H.puf.ekle({ x: x + Math.cos(a) * 0.12, y: 0.12, z: z + Math.sin(a) * 0.12, vx: Math.cos(a) * h, vy: rnd(0.3, 0.8), vz: Math.sin(a) * h, omur: rnd(0.35, 0.55), boy: boy || 0.4, buyu: 1.2, solma: 0.8, surt: 4, bill: 1, renk: renk || R.toz }); }
+  function puf(x, z, n, boy, renk, alfa) {
+    for (var i = 0; i < n; i++) { var a = Math.random() * 6.28, h = rnd(0.6, 1.4); H.puf.ekle({ x: x + Math.cos(a) * 0.12, y: 0.12, z: z + Math.sin(a) * 0.12, vx: Math.cos(a) * h, vy: rnd(0.3, 0.8), vz: Math.sin(a) * h, omur: rnd(0.35, 0.55), boy: boy || 0.4, buyu: 1.2, solma: 0.8, surt: 4, bill: 1, renk: renk || R.toz, alfa: alfa == null ? 1 : alfa }); }
   }
 
   E.vurus = function (d) {
@@ -354,10 +360,12 @@
     }
     darbeHalka(x, Math.min(y, 0.5), z, tur === 'kafa' ? 0.9 : 1.1 + 0.4 * guc, 0.3);
     if (tur !== 'kafa') otParca(x, z, adet(tur === 'yildiz' ? 4 : 3 + (guc > 1 ? 1 : 0)), 0.8 + 0.3 * guc);
-    hizliT = tur === 'degaj' ? 0.5 : 0.8;
+    hizliT = tur === 'degaj' ? 0.5 : 0.8; sutGucIz = tur === 'sut' ? guc : 0;
+    // vuruş anı: ayakta kısa, küçük beyaz parlama (topun arkasında kalır, topu kapatmaz)
+    if (tur === 'sut') isikPatla(x, Math.max(0.2, Math.min(y, 0.6)), z, 0.55 + 0.25 * Math.min(1, guc), 0xfffbe6, 0.14);
     sutIsikT = (tur === 'sut' && d && BIZ[d.kim]) ? 0.55 : 0;   // bizim şutumuz: izin üstünde birkaç minik ışıltı
   };
-  var sutIsikT = 0;
+  var sutIsikT = 0, sutGucIz = 0;
   // iyi pas: arkadaş topu alınca ayağında minik, kısa bir ışıltı (5 küçük yıldız, 0,45 sn) — her pasta değil, yalnız bizim pasımız yerine ulaşınca
   var pasSonT = -9, pasSonKimden = null;
   E.topAl = function (d) {
@@ -368,7 +376,7 @@
     E.olcum.pasIsilti = (E.olcum.pasIsilti || 0) + 1;
     for (var i = 0; i < adet(5); i++) {
       var a = i / 5 * 6.28 + rnd(0, 0.6);
-      H.yildiz.ekle({ x: p.x + Math.cos(a) * 0.3, y: rnd(0.35, 0.7), z: p.z + Math.sin(a) * 0.3, vx: Math.cos(a) * 0.9, vy: rnd(1.4, 2.1), vz: Math.sin(a) * 0.9, omur: rnd(0.4, 0.5), boy: rnd(0.12, 0.16), renk: sec([R.altin, R.altinAcik, 0xffffff]), yer: 4, surt: 2, bill: 1, donus: 6, solma: 0.5 });
+      H.yildiz.ekle({ x: p.x + Math.cos(a) * 0.3, y: rnd(0.35, 0.7), z: p.z + Math.sin(a) * 0.3, vx: Math.cos(a) * 0.9, vy: rnd(1.4, 2.1), vz: Math.sin(a) * 0.9, omur: rnd(0.5, 0.6), boy: rnd(0.16, 0.2), renk: sec([R.altin, R.altin, R.altinAcik]), yer: 4, surt: 2, bill: 1, donus: 6, solma: 0.4 }); // altın ve biraz iri: yeşil çimde soluk beyaz noktalar okunmuyordu
     }
   };
   // gölgelendiricileri önceden hazırla: ilk şut/gol/direk anında (özellikle iPad'de) kısa takılma olmasın.
@@ -488,7 +496,7 @@
     if (!E.hazir || !E.ayar.acik || !E.ayar.kutlama) return;
     var biz = !d || d.takim !== 'onlar';
     var L = sahaBoy() / 2, kx = biz ? L : -L, yon = biz ? 1 : -1;
-    var ax = kx + yon * 0.6, ay = 1, az = 0;
+    var ax = kx + yon * 0.6, ay = 1, az = 0, ky = kaleYuk();
     if (zaman - sonAg.t < 2.5 && Math.abs(sonAg.x) > L * 0.7) { ax = sonAg.x; ay = sonAg.y; az = sonAg.z; }
     if (biz) {
       if (!buyukMu('gol', 2.6)) return;
@@ -498,15 +506,16 @@
       if (ys) {
         yildizT = 0;
         for (i = 0; i < adet(24); i++) { var ya = i / 24 * 6.28, yh = rnd(2.5, 4.5);
-          H.yildiz.ekle({ x: kx + yon * 0.2, y: rnd(1, 1.4), z: az, vx: -yon * Math.abs(Math.cos(ya)) * yh * 0.25, vy: Math.sin(ya) * yh * 0.7 + 3.2, vz: Math.cos(ya) * yh, omur: rnd(1.6, 2.2), boy: rnd(0.18, 0.28), renk: sec([R.altin, R.altin, R.altinAcik]), yer: 4, surt: 1.6, bill: 1, donus: 5, solma: 0.35 }); }
-        darbeHalka(kx - yon * 0.4, 1.1, az, 4.5, 0.5, 0xffd84a);
+          H.yildiz.ekle({ x: kx + yon * 0.4, y: ky + rnd(-0.5, -0.1), z: az, vx: -yon * Math.abs(Math.cos(ya)) * yh * 0.25, vy: Math.sin(ya) * yh * 0.7 + 3.2, vz: Math.cos(ya) * yh, omur: rnd(1.6, 2.2), boy: rnd(0.18, 0.28), renk: sec([R.altin, R.altin, R.altinAcik]), yer: 4, surt: 1.6, bill: 1, donus: 5, solma: 0.35 }); }
+        darbeHalka(kx - yon * 0.4, 1.1, az, 2.6, 0.45, 0xffd84a);   // 4,5 m'lik halka yakın planda ekranın çeyreğini sarıya boyuyordu
       }
       var n = adet(ys ? 25 : 110), i, ren = R.neseli;
       for (i = 0; i < n; i++) {
         var a = rnd(-1.2, 1.2), h = rnd(3, 7.5);
-        H.kare.ekle({ x: kx - yon * 0.8, y: rnd(0.8, 1.8), z: az + rnd(-1.2, 1.2), vx: -yon * rnd(-0.3, 1.6), vy: h, vz: Math.sin(a) * rnd(1, 4.2), omur: rnd(2.2, 3.0), boy: rnd(0.12, 0.18), renk: sec(ren), yer: 6.5, surt: 1.4, donus: 9, solma: 0.3 });
+        // patlama kalenin içinden, üst direğin hizasından fışkırır: atlayan kalecinin ve direğin önünü kapatmaz
+        H.kare.ekle({ x: kx + yon * 0.4, y: ky + rnd(-0.1, 0.4), z: az + rnd(-1.2, 1.2), vx: -yon * rnd(-0.4, 1.2), vy: h, vz: Math.sin(a) * rnd(1, 4.2), omur: rnd(2.2, 3.0), boy: rnd(0.12, 0.18), renk: sec(ren), yer: 6.5, surt: 1.4, donus: 9, solma: 0.3 });
       }
-      for (i = 0; i < (ys ? 0 : adet(22)); i++) H.yildiz.ekle({ x: kx - yon * 0.8, y: rnd(0.8, 1.8), z: az + rnd(-1, 1), vx: -yon * rnd(-0.3, 1.5), vy: rnd(3.5, 7), vz: rnd(-3.5, 3.5), omur: rnd(2.2, 2.9), boy: rnd(0.22, 0.32), renk: sec([R.altin, R.turuncu, R.altin]), yer: 6, surt: 1.4, donus: 6, solma: 0.3 });
+      for (i = 0; i < (ys ? 0 : adet(22)); i++) H.yildiz.ekle({ x: kx + yon * 0.4, y: ky + rnd(-0.1, 0.4), z: az + rnd(-1, 1), vx: -yon * rnd(-0.4, 1.1), vy: rnd(3.5, 7), vz: rnd(-3.5, 3.5), omur: rnd(2.2, 2.9), boy: rnd(0.22, 0.32), renk: sec([R.altin, R.turuncu, R.altin]), yer: 6, surt: 1.4, donus: 6, solma: 0.3 });
       balonUcur(adet(6));
       // kafa golü: atanın başının üstünde kısa, dönen altın yıldız tacı (uçan kafada biraz daha büyük)
       var tur = d && d.tur;
@@ -520,7 +529,7 @@
     } else { // rakip golü: küçük ve sakin
       agFlas(kx + yon * 0.7, az, 0.35);
       var rr = R.rakip[rakipTema()] || R.rakip.ayi;
-      for (var j = 0; j < adet(18); j++) H.kare.ekle({ x: kx - yon * 0.8, y: rnd(0.8, 1.5), z: az + rnd(-1, 1), vx: -yon * rnd(0.3, 1.8), vy: rnd(2, 4), vz: rnd(-1.5, 1.5), omur: rnd(1.4, 1.9), boy: rnd(0.1, 0.14), renk: sec(rr), yer: 6, surt: 1.4, donus: 7 });
+      for (var j = 0; j < adet(18); j++) H.kare.ekle({ x: kx + yon * 0.4, y: ky + rnd(-0.1, 0.3), z: az + rnd(-1, 1), vx: -yon * rnd(0.3, 1.8), vy: rnd(2, 4), vz: rnd(-1.5, 1.5), omur: rnd(1.4, 1.9), boy: rnd(0.1, 0.14), renk: sec(rr), yer: 6, surt: 1.4, donus: 7 });
     }
   };
   function agFlas(x, z, guc) {
@@ -539,9 +548,11 @@
   E.kurtaris = function (d) {
     if (!E.hazir || !E.ayar.acik) return;
     var p = oyuncuBul(d && d.kaleci) || topKonum(); if (!p) return;
-    puf(p.x, p.z, adet(6), 0.5);
+    puf(p.x, p.z, adet(4), 0.38, null, 0.5);   // küçük, yarı saydam toz (büyük bulanık "kir lekesi" olmasın)
     if (d && d.takim === 'onlar') return;   // rakip kaleci kurtarınca yalnız toz: altın yıldız yalnız Bilbo'nun kurtarışına (sevinç bizim tarafta)
-    for (var i = 0; i < adet(5); i++) { var a = i / 5 * 6.28; H.yildiz.ekle({ x: p.x, y: 0.9, z: p.z, vx: Math.cos(a) * 1.4, vy: rnd(1.5, 2.5), vz: Math.sin(a) * 1.4, omur: 0.8, boy: 0.2, renk: R.altin, yer: 3, surt: 2, bill: 1, donus: 4 }); }
+    // altın yıldızlar topun eldivene değdiği yerden kısa ve hızlı saçılır (kalecinin gövdesine yapışık küme gibi durmasın)
+    var tp = topKonum() || p, ty = Math.max(0.5, Math.min(2.2, tp.y != null ? tp.y : 0.9));
+    yildizCelenk(tp.x, ty, tp.z, adet(5), 2.3, [R.altin, R.altinAcik], 0.19, 0.24);
   };
   // ---------- yeni anlar: uçarak kurtarış, uçan kafa, kafa vuruşu, kalecinin topu tutması ----------
   function oyuncuObj(kim) {
@@ -555,9 +566,9 @@
     return (d && oyuncuBul(d.kim)) || topKonum();
   }
   function isikPatla(x, y, z, boy, renk, omur) { H.isik.ekle({ x: x, y: y, z: z, omur: omur || 0.22, boy: boy, renk: renk || 0xffffff, bill: 1, buyu: 0.9, solma: 0.7 }); }
-  function yildizCelenk(x, y, z, n, hiz, renkler, boy) {
+  function yildizCelenk(x, y, z, n, hiz, renkler, boy, r0) { // r0: merkezden biraz dışarıda başla (topu kapatmasın)
     for (var i = 0; i < n; i++) { var a = i / n * 6.28 + rnd(-0.2, 0.2);
-      H.yildiz.ekle({ x: x, y: y, z: z, vx: Math.cos(a) * hiz, vy: rnd(0.8, 1.8), vz: Math.sin(a) * hiz, omur: rnd(0.55, 0.75), boy: boy || 0.17, renk: sec(renkler || [R.altin, R.altinAcik]), yer: 2.5, surt: 3, bill: 1, donus: 5, solma: 0.45 }); }
+      r0 = r0 || 0; H.yildiz.ekle({ x: x + Math.cos(a) * r0, y: y, z: z + Math.sin(a) * r0, vx: Math.cos(a) * hiz, vy: rnd(0.8, 1.8), vz: Math.sin(a) * hiz, omur: rnd(0.55, 0.75), boy: boy || 0.17, renk: sec(renkler || [R.altin, R.altinAcik]), yer: 2.5, surt: 3, bill: 1, donus: 5, solma: 0.45 }); }
   }
   var dusus = [], kafaSon = -9, ucanSon = -9, ucan = { kim: null, t: 0, ox: 0, oz: 0 };
   E.ucarakKurtaris = function (d) {
@@ -575,7 +586,7 @@
     for (var i = dusus.length - 1; i >= 0; i--) {
       var u = dusus[i]; u.t -= dt; if (u.t > 0) continue;
       var q = oyuncuBul(u.kim) || u; dusus.splice(i, 1);
-      otParca(q.x, q.z, adet(10), 1.25); puf(q.x, q.z, adet(7), 0.8, 0xdcc89a); darbeHalka(q.x, 0.06, q.z, 1.3, 0.3, 0xf3e6c4);
+      otParca(q.x, q.z, adet(7), 1.15); puf(q.x, q.z, adet(5), 0.55, 0xdcc89a, 0.55); darbeHalka(q.x, 0.06, q.z, 1.3, 0.3, 0xf3e6c4);
     }
   }
   E.kaleciTuttu = function (d) {
@@ -588,7 +599,10 @@
     if (zaman - kafaSon < 0.25) return; kafaSon = zaman;
     var p = konumAl(d); if (!p) return;
     var y = Math.max(0.6, p.y != null ? p.y : 1.2);
-    yildizCelenk(p.x, y, p.z, adet(BIZ[d && d.kim] ? 5 : 3), 1.3);
+    yildizCelenk(p.x, y, p.z, adet(BIZ[d && d.kim] ? 5 : 3), 1.3, null, null, 0.18);
+    // topun başa değdiği an: topun yanında kısa beyaz "pof" halkası (temas net okunsun; küçük, topu kapatmaz)
+    var tp = topKonum();
+    if (tp && BIZ[d && d.kim]) darbeHalka(tp.x, Math.max(0.6, tp.y), tp.z, 0.8, 0.22, 0xffffff);
   };
   // orta: topun havadaki yayı kısa, yumuşak bir izle okunur (yalnız bizim ortamızda; ayrı büyük efekt yok)
   E.orta = function (d) {
@@ -600,7 +614,7 @@
     var p = konumAl(d); if (!p) return;
     var y = Math.max(0.4, p.y != null ? p.y : 0.8);
     ucanSon = zaman; kafaSon = zaman; // kafaVurus aynı anda gelirse ikinci kez patlatma
-    yildizCelenk(p.x, y, p.z, adet(BIZ[d && d.kim] ? 6 : 3), 1.8, [R.altin, R.altinAcik, R.beyaz], 0.2);
+    yildizCelenk(p.x, y, p.z, adet(BIZ[d && d.kim] ? 6 : 3), 1.8, [R.altin, R.altinAcik, R.beyaz], 0.2, 0.18);
     isikPatla(p.x, y, p.z, 0.8, 0xfff1a8, 0.22);
     ucan.kim = d && d.kim; ucan.t = 0.42; // bir süre arkasında hız çizgileri
     var o = oyuncuObj(ucan.kim); if (o && o.pos) { ucan.ox = o.pos.x; ucan.oz = o.pos.z; }
@@ -631,10 +645,20 @@
     if (!E.hazir || !E.ayar.acik || !E.ayar.kutlama) return;
     buyukBitis = 0; buyukMu('kupa', 7); kupaT = 7; kupaYagT = 6;
   };
-  E.ag = function (d) { if (d) { sonAg.x = d.x; sonAg.y = d.y; sonAg.z = d.z; sonAg.t = zaman; } };
+  E.ag = function (d) {
+    if (!d) return;
+    var yeni = zaman - sonAg.t > 0.6;
+    sonAg.x = d.x; sonAg.y = d.y; sonAg.z = d.z; sonAg.t = zaman;
+    // topun ağa değdiği yerde tek, kısa beyaz dalga (ağın "pof" diye esnediği okunsun); art arda sekmelerde tekrar etmez
+    if (yeni && E.hazir && E.ayar.acik && !tekrarSahneAcik && typeof d.x === 'number') {
+      var gg = Math.max(0.4, Math.min(1, d.guc || 0.7));
+      darbeHalka(d.x, Math.max(0.3, d.y || 0.8), d.z || 0, 0.9 + 0.7 * gg, 0.32, 0xffffff);
+    }
+  };
   E.temizle = function () {
     if (!E.hazir) return;
     for (var k in H) H[k].temizle();
+    pasAdayKim = null; pasAdayT = 0;
     hizliT = yildizT = agT = direkT = kupaT = kupaYagT = pasT = 0; pasBekle = null; buyukBitis = 0; dusus.length = 0; ucan.t = 0;
     balonlar.count = 0; balonlar.visible = false; agParla.visible = false; direkCiz.visible = false; pHalka.visible = false;
     darbe[0].visible = darbe[1].visible = false; darbe[0].userData.t = darbe[1].userData.t = 0;
@@ -745,9 +769,23 @@
       pasHedefKim = pasBekle.hedef || (ph && ph.kim && ph.takim === 0 ? ph.kim : null) || pasTahmin(pasBekle.kim, tp); pasBekle = null; if (pasHedefKim) pasT = 0.8; } }
     if (pasT > 0) {
       pasT -= dt; var pp = oyuncuBul(pasHedefKim);
-      if (pp && pasT > 0) { pHalka.visible = true; var gg = 1 - pasT / 0.8; pHalka.position.set(pp.x, 0.03, pp.z); var ps = 1.5 - 0.3 * gg; pHalka.scale.set(ps, ps, 1); pHalka.material.opacity = 0.85 * Math.min(1, pasT * 4); }
+      if (pp && pasT > 0) { pHalka.material.color.setHex(0xffffff); pHalka.visible = true; var gg = 1 - pasT / 0.8; pHalka.position.set(pp.x, 0.03, pp.z); var ps = 1.5 - 0.3 * gg; pHalka.scale.set(ps, ps, 1); pHalka.material.opacity = 0.85 * Math.min(1, pasT * 4); }
       else pHalka.visible = false;
-    } else pHalka.visible = false;
+    } else if (kim && window.OYUN && OYUN.sahip === kim && OYUN.pasSecenegi) {
+      // Pas düğmesinin mavisi, baskı altındaki oyuncuya oyun alanında bir çıkış gösterir.
+      pasAdayT -= dt;
+      if (pasAdayT <= 0) { pasAdayT = 0.16; pasAdayKim = OYUN.pasSecenegi(); }
+      var bos = pasAdayKim && oyuncuBul(pasAdayKim);
+      pHalka.visible = !!bos;
+      if (bos) {
+        pHalka.position.set(bos.x, 0.035, bos.z);
+        pHalka.scale.set(1.62, 1.62, 1);
+        pHalka.material.color.setHex(0x8bdfff);
+        pHalka.material.opacity = 0.65 + 0.12 * Math.sin(zaman * 4);
+      }
+    } else {
+      pasAdayKim = null; pasAdayT = 0; pHalka.visible = false;
+    }
 
     // ağ parlaması
     if (agT > 0) { agT -= dt; var ga = Math.max(0, agT / 0.5); agParla.material.opacity = ga * ga * 0.9 * (agParla.userData.guc || 1); if (agT <= 0) agParla.visible = false; }
@@ -804,14 +842,17 @@
     var goster = E.ayar.iz && tp && (yildizT > 0 || (hizliT > 0 && topHizBoy > 7));
     if (!tp) { iz.visible = false; return; }
     // geçmişi kaydır
-    for (var i = IZN - 1; i > 0; i--) izGecmis[i].copy(izGecmis[i - 1]);
+    // ağır çekimde de iz aynı uzunlukta kalsın: top 9 cm'den az ilerlediyse yalnız baş noktayı taşı (yoksa iz kısa, kalın bir kutu gibi görünüyordu)
+    var dx0 = tp.x - izGecmis[1].x, dy0 = tp.y - izGecmis[1].y, dz0 = tp.z - izGecmis[1].z;
+    if (izSifirla || dx0 * dx0 + dy0 * dy0 + dz0 * dz0 > 0.0081) for (var i = IZN - 1; i > 0; i--) izGecmis[i].copy(izGecmis[i - 1]);
     izGecmis[0].set(tp.x, tp.y, tp.z);
     if (izSifirla || izGecmis[0].distanceToSquared(izGecmis[1]) > 9) { // tekrar başı / top ışınlandı: izi baştan başlat
       izSifirla = false; for (i = 1; i < IZN; i++) izGecmis[i].copy(izGecmis[0]);
     }
     if (!goster) { if (iz.visible) { iz.userData.son = (iz.userData.son || 0.2) - dt; if (iz.userData.son <= 0) iz.visible = false; } if (!iz.visible) { for (i = 1; i < IZN; i++) izGecmis[i].copy(izGecmis[0]); return; } }
     else { iz.visible = true; iz.userData.son = 0.15; }
-    var gold = yildizT > 0, gen = gold ? 0.36 : 0.2, nUz = gold ? IZN : 13;
+    // normal şut izi: güçlü şutta biraz daha uzun ve belirgin (açık çimde de seçilsin), topun kendisinden daha ince kalır
+    var gold = yildizT > 0, guclu = sutGucIz > 0.75, gen = gold ? 0.27 : (guclu ? 0.25 : 0.22), nUz = gold ? IZN : (guclu ? 18 : 15);
     iz.material.color.setHex(gold ? 0xffc93a : 0xfff4c4);   // normal şut: yumuşak krem-sarı iz (beyazdan daha sıcak, neşeli)
     var kpos = kam ? kam.position : _kb.set(0, 20, 20), sonuk = goster ? 1 : Math.max(0, iz.userData.son / 0.15);
     for (i = 0; i < IZN; i++) {
@@ -821,7 +862,7 @@
       var k = Math.max(0, 1 - i / (nUz - 1)), w = gen * (0.2 + 0.8 * k);
       izPoz[i * 6] = p.x + _yan.x * w; izPoz[i * 6 + 1] = p.y + _yan.y * w; izPoz[i * 6 + 2] = p.z + _yan.z * w;
       izPoz[i * 6 + 3] = p.x - _yan.x * w; izPoz[i * 6 + 4] = p.y - _yan.y * w; izPoz[i * 6 + 5] = p.z - _yan.z * w;
-      izAlfa[i * 2] = izAlfa[i * 2 + 1] = (gold ? 0.85 : 0.55) * k * k * sonuk;
+      izAlfa[i * 2] = izAlfa[i * 2 + 1] = (gold ? 0.85 : 0.72) * k * k * sonuk;
     }
     izGeo.attributes.position.needsUpdate = true; izGeo.attributes.aAlfa.needsUpdate = true;
   }

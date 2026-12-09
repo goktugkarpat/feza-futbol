@@ -330,9 +330,10 @@ const SES = (() => {
     yey(g, t) {                                               // top kapınca birkaç çocuk "yey!" (küçük, kısa)
       for (let i = 0; i < 3; i++) { const f = rnd(380, 520); unlu(g, g.tribun, t + i * 0.06, f, f * 1.3, 0.32, UNLU_A, 0.13, { at: 0.03, vib: 7, pan: rnd(-0.6, 0.6) }); }
     },
-    kafa(g, t) {                                              // hafif "bop"
-      ton(g, g.efekt, t, 360, 0.08, { f2: 190, kay: 0.06, guc: 0.4, at: 0.002 });
-      his(g, g.efekt, t, 0.025, { tip: 'bandpass', f: 2200, q: 1.2, guc: 0.1, at: 0.001 });
+    kafa(g, t) {                                              // hafif "bop" (perdesi her seferinde biraz farklı)
+      const p = rnd(0.93, 1.08);
+      ton(g, g.efekt, t, 360 * p, 0.08, { f2: 190 * p, kay: 0.06, guc: 0.4, at: 0.002 });
+      his(g, g.efekt, t, 0.025, { tip: 'bandpass', f: 2200 * p, q: 1.2, guc: 0.1, at: 0.001 });
     },
     yildiz(g, t) { E.toplan(g, t); E.yildizVur(g, t + 0.3); },   // dinleme sayfası için: toplanma + vuruş
     toplan(g, t) {                                            // Yıldız Şutu "toplanma" (0,3 sn): ışıltılar içeri çekilir, ses yükselip tam vuruşta doruğa varır
@@ -347,8 +348,9 @@ const SES = (() => {
       [96, 100, 103, 108].forEach((m, i) => ton(g, g.parlak, t + 0.08 + 0.07 * i, mf(m), 0.4, { guc: 0.05, at: 0.003 }));
     },
     tap(g, t) {                                               // kalecinin topu elle yakalaması: tok, kısa "tap"
-      ton(g, g.efekt, t, 230, 0.07, { f2: 120, kay: 0.05, guc: 0.4, at: 0.001 });
-      his(g, g.efekt, t, 0.05, { tip: 'bandpass', f: 1300, q: 1.8, guc: 0.3, at: 0.001 });
+      const p = rnd(0.94, 1.06);
+      ton(g, g.efekt, t, 230 * p, 0.07, { f2: 120 * p, kay: 0.05, guc: 0.4, at: 0.001 });
+      his(g, g.efekt, t, 0.05, { tip: 'bandpass', f: 1300 * p, q: 1.8, guc: 0.3, at: 0.001 });
       his(g, g.efekt, t + 0.005, 0.03, { tip: 'highpass', f: 4000, guc: 0.06, at: 0.001 });
     },
     vuuss(g, t) {                                             // uçarak atlayış / uçan kafa: kısa, yumuşak hava "vuuşş"
@@ -398,8 +400,8 @@ const SES = (() => {
       ton(g, g.efekt, t + 0.02, 300, 0.9, { f2: 520, kay: 0.8, guc: 0.08, tut: 0.6, at: 0.004, vib: 11, vibD: 90, vibSon: 0 });
     },
     sekme(g, t, guc) {
-      const k = Math.min(1, Math.max(0.15, guc || 0.4));
-      ton(g, g.efekt, t, 150, 0.06, { f2: 85, kay: 0.05, guc: 0.3 * k, at: 0.002 });
+      const k = Math.min(1, Math.max(0.15, guc || 0.4)), p = rnd(0.9, 1.1);
+      ton(g, g.efekt, t, 150 * p, 0.06, { f2: 85 * p, kay: 0.05, guc: 0.3 * k, at: 0.002 });
     },
     kapma(g, t) {                                             // "vuup": yukarı kayan yumuşak ses + küçük "pop"
       ton(g, g.efekt, t, 260, 0.16, { f2: 880, kay: 0.14, guc: 0.2, tut: 0.6, at: 0.03, tip: 'triangle' });
@@ -651,7 +653,7 @@ const SES = (() => {
     else if (sarj) { SARJ.bitir(sarj, t); sarj = null; }
   }
   // gol tekrarı (ağır çekim): müzik yavaşlar ve boğuklaşır, tribün kısılır; 9 sn içinde kapanmazsa kendiliğinden biter
-  let tekrarZ = 0, tekrarAcik = false, izleSay = 0;   // "bir daha izleyelim": ilk iki tekrarda hep, sonra ara sıra
+  let tekrarZ = 0, tekrarAcik = false, izleSay = 0;   // "bir daha izleyelim": ilk tekrarda, sonra seyrek (gol sözünü kesmez, sıraya girmez)
   function tekrarAyarla(acik) {
     acik = !!acik; if (acik === tekrarAcik) return; tekrarAcik = acik; clearTimeout(tekrarZ);
     tempoKat = acik ? 0.55 : 1;
@@ -661,7 +663,7 @@ const SES = (() => {
       ugultu(acik ? 0.015 : 0.05);
       if (acik) E.yavas(G, t + 0.012);
     }
-    if (acik) { izleSay++; if (izleSay <= 2 || Math.random() < 0.4) soyle('izle', 3); tekrarZ = setTimeout(() => tekrarAyarla(false), 9000); }
+    if (acik) { izleSay++; if (izleSay <= 1) soyle('izle', 3); else if (Math.random() < 0.3) soyle('izle', 2); tekrarZ = setTimeout(() => tekrarAyarla(false), 9000); }
   }
   // öğretici ipuçları (her biri sayfa başına en çok 2 kez, araları en az 12 sn)
   const ogretSay = {}, ogretT = {};
@@ -705,6 +707,9 @@ const SES = (() => {
     if (!oynatici || !acikMi) return false;
     if (p === undefined) p = oncelik(h);
     if (konusuyor()) {
+      // kısa söz ("Şut!") bitmek üzereyse yarıda kesme (kulağa kopuk gelir): gol dışındaki söz bitişini bekler
+      const kalan = simdi._sonu ? simdi._sonu - zaman() : simdi.duration - simdi.currentTime;
+      if (p > simdiP && p < 5 && kalan > 0 && kalan < 0.7) { if (!sira || sira.p <= p) sira = { h, p, an: zaman() }; return false; }
       if (p > simdiP || (p >= 3 && p === simdiP && h.split('_')[0] === 'rakip')) { /* keser */ }
       else { if (p >= 3 && (!sira || sira.p <= p)) sira = { h, p, an: zaman() }; return false; }
     }
@@ -749,6 +754,7 @@ const SES = (() => {
       const k = (o.src.match(/(\w+)\.mp3$/) || [])[1] || '';
       if (!o.muted) yaz('soz', k);
       const s = (window.SES_SURE && window.SES_SURE[k]) || (0.4 + 0.065 * (CUMLE[k] || '').length);
+      o._sonu = zaman() + s;
       o._z = setTimeout(() => { o.paused = true; o.ended = true; ates('ended'); }, s * 1000);
       ates('playing'); return Promise.resolve();
     };
@@ -788,7 +794,12 @@ const SES = (() => {
   }
   function uyandir() {
     if (ac && !mola && acikMi && !document.hidden && ac.state !== 'running') { try { const p = ac.resume(); if (p && p.catch) p.catch(() => {}); } catch (_) {} }
-    // iOS: ilk dokunuşta boş bir çalma ile oynatıcının kilidini aç
+    // iOS (eski sürümler): dokunuş içinde çok kısa sessiz bir tampon çalınmadan ses motoru açılmayabilir; açılana dek her dokunuşta dene
+    if (G && ac && ac.createBufferSource && !ac._kilitAcik) {
+      try { const k = ac.createBufferSource(); k.buffer = ac.createBuffer(1, 1, 22050); k.connect(ac.destination); k.start(0); } catch (_) {}
+      if (ac.state === 'running') ac._kilitAcik = true;
+    }
+    // iOS: ilk dokunuşta boş bir çalma ile oynatıcının kilidini aç (reddedilirse sonraki dokunuşta yeniden dener)
     if (oynatici && !oynatici._acik) {
       oynatici._acik = true;
       try {
@@ -797,7 +808,7 @@ const SES = (() => {
           oynatici.muted = true;
           const p = oynatici.play();
           const geri = () => { if (oynatici.muted) { try { oynatici.pause(); } catch (_) {} oynatici.muted = false; } };   // bu arada gerçek cümle başladıysa dokunma
-          if (p && p.then) p.then(geri, geri); else geri();
+          if (p && p.then) p.then(geri, () => { geri(); oynatici._acik = false; }); else geri();
         }
       } catch (_) {}
     }
@@ -855,8 +866,11 @@ const SES = (() => {
     bagla.oldu = true;
     const on = (ad, f) => OLAY.on(ad, v => { try { f(v || {}); } catch (e) { /* ses hatası oyunu durdurmasın */ } });
     on('durum', v => durumDegisti(typeof v === 'string' ? v : v.d || v.durum));
+    let devreDudukZ = 0;
     on('duduk', o => {
-      if (canli()) E.duduk(G, t0(), o.tur === 'basla' && oncekiDurum === 'gol' ? 'kisa' : o.tur);
+      // maç sonunda oyun önce "devre" sonra hemen "bitiş" düdüğü gönderir: iki düdük üst üste çalmasın, yalnız bitiş çalsın
+      if (o.tur === 'devre') { clearTimeout(devreDudukZ); devreDudukZ = setTimeout(() => { if (canli() && durum !== 'bitti') E.duduk(G, t0(), 'devre'); }, 40); }
+      else { if (o.tur === 'bitis') clearTimeout(devreDudukZ); if (canli()) E.duduk(G, t0(), o.tur === 'basla' && oncekiDurum === 'gol' ? 'kisa' : o.tur); }
       if (o.tur === 'basla') {
         if (oncekiDurum === 'tanitim' || oncekiDurum === 'baslik' || oncekiDurum === null) {
           const tanitildi = zaman() - tanitimT < 25;               // rakip az önce tanıtıldıysa ikinci kez tanıtma
@@ -917,7 +931,7 @@ const SES = (() => {
       if (zaman() - ucarakT < 0.8) return;                      // uçarak kurtarış zaten anlatıldı
       const bizimKaleci = o.kaleci === 'bilbo' || o.takim === 'biz';
       if (canli() && zaman() - eldivenT > 0.25) { eldivenT = zaman(); E.tap(G, t0()); }
-      const z = zaman(), sik = z - kurtarisT < 9;               // art arda kurtarışlarda her seferinde konuşma (gevezelik olmasın)
+      const z = zaman(), sik = z - kurtarisT < (bizimKaleci ? 16 : 9);   // art arda kurtarışlarda her seferinde konuşma (Bilbo maçta çok kurtarır: 16 sn)
       if (bizimKaleci) {
         if (canli()) { E.havla(G, t0() + 0.1); if (z - coskuT > 10) { coskuT = z; E.cosku(G, t0(), 0.4); } }
         if ((!sik || Math.random() < 0.35) && soyle('kurtaris')) kurtarisT = z;
@@ -952,7 +966,40 @@ const SES = (() => {
     on('orta', o => { ortaT = zaman(); if (bizden(o.kim) || o.takim === 'biz') gevezelik('orta', 0.4, 3); });
     // (isteğe bağlı) atlayışın başladığı an: kaleci uçarak atlarken / uçan kafada havalanırken "vuuşş"
     on('atlayis', () => { const z = zaman(); if (canli() && z - vuussT > 0.5) { vuussT = z; E.vuuss(G, t0()); } });
-    on('direk', () => { if (canli()) { E.direk(G, t0()); E.ooo(G, t0() + 0.15); } soyle('direk'); });
+    // kıl payı kaçan şut: bizim şutumuz/kafamız kaleye gitti, gol/kurtarış/direk olmadan çizgiyi geçtiyse tribün kısa, yumuşak "ooo" der
+    // (yalnız ses; konuşma yok). Topun yeri FUTBOL.top'tan okunur; 8 sn'de en çok bir kez.
+    let kacZ = 0, kacT = -99, kacSesZ = 0;
+    const kacBitir = () => { clearInterval(kacZ); kacZ = 0; };
+    ['gol', 'ag', 'kurtaris', 'ucarakKurtaris', 'kaleciTuttu', 'direk', 'topKap', 'topAl', 'durum'].forEach(ad => on(ad, kacBitir));
+    ['gol', 'kurtaris', 'ucarakKurtaris', 'direk'].forEach(ad => on(ad, () => clearTimeout(kacSesZ)));   // hemen ardından kurtarış/direk/gol: onların kendi sesi var, "ooo" yok
+    on('vurus', o => {
+      kacBitir();
+      if (!bizden(o.kim) || (o.tur !== 'sut' && o.tur !== 'kafa')) return;
+      const bas = zaman();
+      kacZ = setInterval(() => {
+        try {
+          const tp = typeof FUTBOL !== 'undefined' && FUTBOL.top, z = zaman();
+          if (!tp || z - bas > 2.6 || (durum !== 'oyun' && durum !== 'altin')) return kacBitir();
+          if (tp.x > 16.05 && Math.abs(tp.z) < 6.5 && (Math.abs(tp.z) > 2.8 || tp.y > 2.3)) {   // kalenin yanından/üstünden, yakından dışarı gitti (ağa giren top değil)
+            clearInterval(kacZ); kacZ = 0;
+            yaz('kacti', tp.x.toFixed(1) + ',' + tp.y.toFixed(1) + ',' + tp.z.toFixed(1));
+            if (z - kacT > 8) { clearTimeout(kacSesZ); kacSesZ = setTimeout(() => { kacT = zaman(); if (canli()) E.ooo(G, t0()); }, 220); }
+          }
+        } catch (_) { kacBitir(); }
+      }, 90);
+    });
+    // direk: "boing" hemen; tribünün "ooo"su ve "direkten döndü" sözü biraz bekler: top direkten içeri girdiyse (gol) söylenmez
+    let direkZ = 0, direkGolT = -99;
+    on('gol', () => { direkGolT = zaman(); clearTimeout(direkZ); });
+    on('direk', () => {
+      if (canli()) E.direk(G, t0());
+      clearTimeout(direkZ);
+      direkZ = setTimeout(() => {
+        if (zaman() - direkGolT < 0.6 || (durum !== 'oyun' && durum !== 'altin')) return;
+        if (canli() && zaman() - kacT > 1.5) E.ooo(G, t0());   // az önce "kaçtı ooo"su çaldıysa ikinci kez değil
+        soyle('direk');
+      }, 380);
+    });
     on('ag', o => { if (canli()) E.ag(G, t0(), o.guc); });
     on('sekme', o => { const z = zaman(); if (canli() && z - sekmeT > 0.09 && z - sonVurusT > 0.06) { sekmeT = z; E.sekme(G, t0(), o.guc); } });
     on('yildizDoldu', () => { if (canli()) E.yildizDoldu(G, t0()); soyle('yildiz_hazir'); });
