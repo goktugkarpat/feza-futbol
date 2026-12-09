@@ -5,20 +5,22 @@
   var W = window, D = document;
   var OUT = '#2a2140';
   var RAKIPLER = [
-    { id: 'ayi', a: '#b0703f', b: '#f6e1bf' },
-    { id: 'penguen', a: '#33406b', b: '#e8f4ff' },
-    { id: 'tavsan', a: '#ff86b4', b: '#fff1f7' }
+    { id: 'ayi', ad: 'Ayılar', zorluk: 'Alıştırma maçı, kaybetme yok', a: '#b0703f', b: '#f6e1bf' },
+    { id: 'penguen', ad: 'Penguenler', zorluk: 'Normal maç', a: '#33406b', b: '#e8f4ff' },
+    { id: 'tavsan', ad: 'Tavşanlar', zorluk: 'Zor maç', a: '#ff86b4', b: '#fff1f7' }
   ];
   var DEVAM_DURUM = { oyun: 1, gol: 1, altin: 1, tanitim: 1 };
 
   // ---------- durum ----------
   var S = {
-    durum: 'baslik', rakip: 'ayi', skor: [0, 0], kalan: 120, devreSure: 120, devre: 1,
+    durum: 'baslik', rakip: 'penguen', skor: [0, 0], kalan: 120, devreSure: 120, devre: 1,
     sahip: null, yildiz: 0, yildizHazir: false, sutGuc: 0, sutBasT: 0, sesAcik: true,
     pasBas: false, sutBas: false, molaAcik: false
   };
   try {
-    var kay = localStorage.getItem('ff-rakip');
+    var kay = localStorage.getItem('ff-rakip-secimi');
+    // Önceki sürüm ilk açılışta Ayı'yı kendiliğinden kaydederdi. Eski Tavşan tercihi bilinçliydi.
+    if (!kay && localStorage.getItem('ff-rakip') === 'tavsan') kay = 'tavsan';
     if (kay === 'ayi' || kay === 'penguen' || kay === 'tavsan') S.rakip = kay;
     if (localStorage.getItem('ff-ses') === '0') S.sesAcik = false;
   } catch (e) {}
@@ -262,11 +264,16 @@
     var kartlar = el('div', 'ff-kartlar', '', menu); K.kartlar = [];
     RAKIPLER.forEach(function (R, i) {
       var k = el('button', 'ff-kart', '', kartlar);
-      k.type = 'button'; k.setAttribute('aria-label', R.id); k.dataset.rakip = R.id;
+      k.type = 'button'; k.setAttribute('aria-label', R.ad + '. ' + R.zorluk); k.dataset.rakip = R.id;
       k.style.setProperty('--ka', R.a); k.style.setProperty('--kb', R.b); k.style.setProperty('--gec', (i * 0.12) + 's');
       el('div', 'ff-kart-zemin', '<div class="ff-kart-tema">' + SVG.tema(R.id) + '</div>', k);
       var res = el('div', 'ff-kart-resim', SVG.arma(R.id), k);
       el('div', 'ff-kart-arma', SVG.arma(R.id), k);
+      var seviye = el('span', 'ff-kart-zorluk', '', k);
+      seviye.setAttribute('aria-hidden', 'true');
+      for (var seviyeNo = 0; seviyeNo < 3; seviyeNo++) {
+        el('i', seviyeNo <= i ? 'dolu' : '', '', seviye);
+      }
       el('div', 'ff-kart-isaret', '<svg viewBox="0 0 100 100"><path d="' + yildizYol(50, 52, 44, 19) + '" fill="#ffd93b" stroke="' + OUT + '" stroke-width="7" stroke-linejoin="round"/></svg>', k);
       k.addEventListener('click', function () { rakipSec(R.id, true); rakipSesi(R.id); dugmeOlay(null, 'rakip'); });
       K.kartlar.push({ el: k, id: R.id, resim: res });
@@ -401,15 +408,18 @@
       c.style.setProperty('--s', (Math.random() * 2 - 1).toFixed(2));
     }
     var ss = el('div', 'ff-son-skor', '', sn);
+    ss.setAttribute('role', 'img');
+    K.sonSkor = ss;
+    K.kazananNisani = el('span', 'ff-kazanan-nisani', '<svg viewBox="0 0 40 40" aria-hidden="true"><circle cx="20" cy="20" r="18" fill="#fff5ba" stroke="' + OUT + '" stroke-width="2.6"/><g fill="#ffd34a" stroke="' + OUT + '" stroke-width="2" stroke-linejoin="round"><path d="M11 12H7v3q0 6 7 6m15-9h4v3q0 6-7 6" fill="none"/><path d="M11 10h18l-2 9q-1 5-6 6v3l4 2v2H15v-2l4-2v-3q-6-1-7-7z"/></g></svg>');
     K.sArmaBiz = el('div', 'ff-perde-arma', SVG.arma('biz'), ss);
     K.sSayi = el('div', 'ff-perde-sayi', '0 - 0', ss);
     K.sArmaOnlar = el('div', 'ff-perde-arma', SVG.arma(S.rakip), ss);
     K.odul = el('div', 'ff-odul', '', sn);
     var sd = el('div', 'ff-son-dugmeler', '', sn);
-    var s1 = el('button', 'ff-yuvarlak ff-yesil ff-buyuk-d', SVG.oynat(), sd); s1.type = 'button'; s1.setAttribute('aria-label', 'tekrar');
-    var s2 = el('button', 'ff-yuvarlak ff-turuncu', SVG.ev(), sd); s2.type = 'button'; s2.setAttribute('aria-label', 'giris');
-    s1.addEventListener('click', function () { macBaslat(); dugmeOlay(null, 'yeniden'); });
-    s2.addEventListener('click', function () { girise(); dugmeOlay(null, 'giris'); });
+    var s1 = el('button', 'ff-yuvarlak ff-yesil ff-buyuk-d', SVG.yeniden(), sd); s1.type = 'button'; s1.setAttribute('aria-label', 'Tekrar oyna');
+    var s2 = el('button', 'ff-yuvarlak ff-turuncu', SVG.ev(), sd); s2.type = 'button'; s2.setAttribute('aria-label', 'Ana menüye dön');
+    menuDugmesi(s1, function () { macBaslat(); dugmeOlay(null, 'yeniden'); });
+    menuDugmesi(s2, function () { girise(); dugmeOlay(null, 'giris'); });
 
     // uygulamadan çıkınca (ana ekran, başka uygulama) maç molada beklesin; dönünce çocuk ▶ ile sürdürür
     var gizlendi = false;
@@ -491,9 +501,9 @@
   // ---------- giriş / akış ----------
   function rakipSec(id, sesli) {
     S.rakip = id;
-    try { localStorage.setItem('ff-rakip', id); } catch (e) {}
+    if (sesli) { try { localStorage.setItem('ff-rakip-secimi', id); } catch (e) {} }
     K.kartlar.forEach(function (k) {
-      var s = k.id === id; k.el.classList.toggle('secili', s);
+      var s = k.id === id; k.el.classList.toggle('secili', s); k.el.setAttribute('aria-pressed', String(s));
       if (s && sesli) { k.el.classList.remove('zipla'); void k.el.offsetWidth; k.el.classList.add('zipla'); }
     });
     var h = SVG.arma(id);
@@ -573,7 +583,7 @@
 
   // ---------- durum ekranları ----------
   var sonZaman = null, golZaman = null, altinZaman = null;
-  function durumGoster(d) {
+  function durumGoster(d, sonuc) {
     var once = S.durum; S.durum = d;
     if (d === 'tanitim' && once !== 'tanitim') guvenli(ogretMacBasi);
     if (d === 'tekrar') TK.olay = true; else if (once === 'tekrar') TK.olay = false;
@@ -593,7 +603,9 @@
     clearTimeout(sonZaman);
     if (d === 'bitti') {
       K.son.classList.remove('acik');
-      sonZaman = setTimeout(sonGoster, 1300);
+      sonZaman = setTimeout(function () {
+        sonGoster(sonuc || (W.OYUN && W.OYUN.hud && W.OYUN.hud()) || S);
+      }, 1300);
     } else K.son.classList.remove('acik');
     if (d === 'baslik') {
       K.gol.classList.remove('acik', 'kapan');
@@ -643,15 +655,26 @@
   }
   var odulZaman = [];
   function odulTemizle() { odulZaman.forEach(clearTimeout); odulZaman = []; K.odul.innerHTML = ''; }
-  function sonGoster() {
-    K.sSayi.textContent = S.skor[0] + ' - ' + S.skor[1];
+  function sonGoster(sonuc) {
+    var skor = sonuc.skor || S.skor, rakip = sonuc.rakip || S.rakip;
+    var kazanan = sonuc.kazanan;
+    var rakipTakim = RAKIPLER.find(function (r) { return r.id === rakip; });
+    var rakipAd = rakipTakim ? rakipTakim.ad : 'Rakip takım';
+    var biz = kazanan === 'biz', onlar = kazanan === 'onlar';
+    K.sSayi.textContent = skor[0] + ' - ' + skor[1];
+    K.sArmaOnlar.innerHTML = SVG.arma(rakip);
+    K.sArmaBiz.classList.toggle('kazandi', biz);
+    K.sArmaOnlar.classList.toggle('kazandi', onlar);
+    K.kazananNisani.remove();
+    if (biz || onlar) (biz ? K.sArmaBiz : K.sArmaOnlar).appendChild(K.kazananNisani);
+    K.sonSkor.setAttribute('aria-label', 'Feza’nın takımı ' + skor[0] + ', ' + rakipAd + ' ' + skor[1] +
+      (biz ? '. Feza’nın takımı kazandı.' : onlar ? '. ' + rakipAd + ' kazandı.' : '.'));
     odulTemizle();
-    // kupa = galibiyet: her zaman 3 büyük yıldız, hepsi dolar (asla "eksik" hissi yok)
-    var n = 3;
-    var ys = [];
-    for (var i = 0; i < n; i++) ys.push(el('i', 'ff-odul-y' + (i === 1 ? ' orta' : ''), '<svg viewBox="0 0 100 100"><path d="' + yildizYol(50, 53, 46, 21) + '" stroke="' + OUT + '" stroke-width="6" stroke-linejoin="round"/></svg>', K.odul));
-    ys.forEach(function (y, i) { odulZaman.push(setTimeout(function () { y.classList.add('dolu'); }, 700 + i * 420)); });
     K.son.classList.add('acik');
+    if (!biz) return;
+    var ys = [];
+    for (var i = 0; i < 3; i++) ys.push(el('i', 'ff-odul-y' + (i === 1 ? ' orta' : ''), '<svg viewBox="0 0 100 100"><path d="' + yildizYol(50, 53, 46, 21) + '" stroke="' + OUT + '" stroke-width="6" stroke-linejoin="round"/></svg>', K.odul));
+    ys.forEach(function (y, i) { odulZaman.push(setTimeout(function () { y.classList.add('dolu'); }, 700 + i * 420)); });
   }
 
   // ---------- 3B önizlemeler (rakip kartları) ----------
@@ -998,7 +1021,7 @@
     goster: function (d, v) {
       if (d === 'gol') { if (v && v.skor) { S.skor = v.skor.slice(); skorGoster(); } golGoster(v || { takim: 'biz' }); return; }
       if (d === 'mola') { durumGoster('oyun'); molaAc(); return; }
-      durumGoster(d);
+      durumGoster(d, v);
     },
     onizleme: function () { onizYapildi = false; onizDeneme = 0; onizleme(); }
   };

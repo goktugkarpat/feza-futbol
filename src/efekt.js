@@ -641,8 +641,10 @@
     var tp = topKonum(); direkCiz.userData.p = direkCiz.userData.p || new T.Vector3(); direkCiz.userData.p.set(d && d.x != null ? d.x : (tp ? tp.x : 0), d && d.y != null ? d.y : 1, d && d.z != null ? d.z : (tp ? tp.z : 0));
     direkT = 0.55; direkCiz.visible = true;
   };
-  E.kupa = function () {
+  var kupaSahibi = 'feza';
+  E.kupa = function (sonuc) {
     if (!E.hazir || !E.ayar.acik || !E.ayar.kutlama) return;
+    kupaSahibi = sonuc && sonuc.kim || 'feza';
     buyukBitis = 0; buyukMu('kupa', 7); kupaT = 7; kupaYagT = 6;
   };
   E.ag = function (d) {
@@ -815,7 +817,7 @@
     // kupa: yavaş yağan altın yıldızlar + kupanın etrafında dönen ışıltı
     if (kupaT > 0) {
       kupaT -= dt; kupaYagT -= dt;
-      var merkez = oyuncuBul('feza') || tp || _kb.set(0, 0, 0);
+      var merkez = oyuncuBul(kupaSahibi) || tp || _kb.set(0, 0, 0);
       if (kupaYagT > 0) {
         kupaSpawn += dt * 7 * m();
         while (kupaSpawn >= 1) { kupaSpawn -= 1; H.yildiz.ekle({ x: merkez.x + rnd(-5, 5), y: rnd(4.5, 6), z: merkez.z + rnd(-3.5, 3.5), vy: -rnd(0.9, 1.4), omur: 4.2, boy: rnd(0.18, 0.26), renk: sec([R.altin, R.altinAcik]), bill: 1, donus: 2, sal: 0.25, solma: 0.25 }); }

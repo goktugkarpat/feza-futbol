@@ -1,7 +1,7 @@
 # Feza Futbol ⚽⭐
 
 5 yaşındaki Feza için yapılmış, çizgi film tarzında üç boyutlu küçük saha futbolu. Feza kendi takımı **Feza'nın Yıldızları** ile
-(turuncu-lacivert forma, göğüste yıldız) sevimli hayvan takımlarına karşı oynar. Kaybetmek yoktur. Feza okuma bilmediği için her şey
+(turuncu-lacivert forma, göğüste yıldız) sevimli hayvan takımlarına karşı oynar. Rakip seçimi maçın zorluğunu belirler. Feza okuma bilmediği için her şey
 resimlerle, simgelerle ve anlatıcının sesiyle anlatılır.
 
 **Oyna:** https://goktugkarpat.github.io/feza-futbol/
@@ -20,9 +20,9 @@ resimlerle, simgelerle ve anlatıcının sesiyle anlatılır.
 
 Giriş ekranında resimli kartlardan biri seçilir. Her takımın kendi sahası vardır:
 
-1. **Ayıcıklar** — pelüş ayılar; orman kenarında çimen saha.
-2. **Penguenler** — paytak paytak koşar, karda kayar gibi; karlı saha.
-3. **Tavşanlar** — zıplayarak koşar; havuç tarlası kenarında saha.
+1. **Ayıcıklar · Alıştırma** — pelüş ayılar; orman kenarında çimen saha.
+2. **Penguenler · Normal (başlangıç seçimi)** — paytak paytak koşar, karda kayar gibi; karlı saha.
+3. **Tavşanlar · Zor** — zıplayarak koşar; havuç tarlası kenarında saha.
 
 Her rakibin kendi tarzı vardır: ayıcıklar güçlü ve ağır, penguenler paytak, tavşanlar yaylı yaylı oynar.
 Rakipler pas yapar, şut çeker; kalecileri köşeye **uçarak kurtarış** yapar. Gol yiyince komik komik üzülürler
@@ -56,7 +56,7 @@ Rakipler pas yapar, şut çeker; kalecileri köşeye **uçarak kurtarış** yapa
    - **Pas** (mavi, kavisli ok) — top en uygun takım arkadaşına yumuşakça gider. Top rakipteyse düğme turuncu mıknatısa döner ve topu kapar.
    - **Şut** (kırmızı, top) — kendiliğinden kaleye nişan alır; uzun basınca güçlenir.
 4. Pas verdikçe, top kaptıkça ve şut çektikçe **yıldız** dolar. Dolunca şut düğmesi parlar: şimdi basılan şut, yıldız izli
-   bir **Yıldız Şutu** olur.
+   bir **Yıldız Şutu** olur. Penguenler ve Tavşanlar bu şutu da kurtarabilir.
 
 ### Kafa golleri ve uçarak kurtarışlar
 
@@ -76,7 +76,7 @@ dokununca tekrar geçilir.
 
 ![Gol tekrarı](ekran/tekrar.jpg)
 
-Maç sonunda Feza kupayı kaldırır, takım ve rakipler birlikte sevinir.
+Maç sonunda kazanan takımın kaptanı kupayı kaldırır.
 
 ![Kupa töreni](ekran/kupa.jpg)
 
@@ -84,9 +84,8 @@ Kontrol edilen oyuncunun başının üstünde turuncu bir ok durur. Klavyede ok 
 
 ## Ebeveyn için notlar
 
-- Kaybetmek yoktur: rakip eşitleyebilir ama öne geçemez (son anda top direkten döner ya da Bilbo kurtarır).
-  Süre bittiğinde eşitlik varsa **Altın Gol** oynanır; ilk golü Feza'nın takımı atar.
-- Zorluk kendiliğinden ayarlanır: Feza zorlanırsa rakipler biraz yavaşlar.
+- Ayıcıklar alıştırma rakibidir. Skoru eşitleyebilirler ve Feza maçı kazanır.
+- Penguenler ve Tavşanlar öne geçebilir ve kazanabilir. İkinci devre berabere biterse **Altın Gol** oynanır. İlk gol maçı bitirir.
 - Ekranda okumayı gerektiren yazı yoktur (yalnız başlıkta oyunun adı; skor rakamla). Anlatıcı (doğal Türkçe kadın sesi) kısa cümlelerle eşlik eder.
 - Oyun kişisel veri toplamaz.
 - Hedef: M1 iPad'de saniyede 60 kare. Açılışın ilk saniyelerinde kare süresi ölçülür; cihaz zorlanıyorsa gölgeler ve çizim

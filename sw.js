@@ -1,5 +1,5 @@
 /* Feza Futbol — internetsiz çalışma. index.html için önce ağ, diğerleri için önce önbellek. */
-var CACHE = 'feza-futbol-v12';
+var CACHE = 'feza-futbol-v13';
 var DOSYALAR = [
   './', 'index.html', 'style.css', 'manifest.webmanifest',
   'vendor/three.js',

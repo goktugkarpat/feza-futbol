@@ -854,10 +854,11 @@ const SES = (() => {
       clearTimeout(kupaZ); kupaZ = setTimeout(() => { if (durum === 'bitti') kupaYap(); }, 1800);
     }
   }
-  function kupaYap() {
+  function kupaYap(sonuc) {
     if (kupaOldu) return; kupaOldu = true;
     if (canli()) { E.kupa(G, t0()); muzikBas(3, 0); }
-    soyle('kupa', 4);
+    const kazanan = (sonuc && sonuc.kazanan) || (window.OYUN && OYUN.kazanan);
+    if (kazanan === 'biz') soyle('kupa', 4);
     setTimeout(() => { if (durum === 'bitti') muzikMod('kupa'); }, 3600);
     setTimeout(() => { if (durum === 'bitti') soyle('tesekkur', 3); }, 4200);   // maç sonu teşekkür
   }
@@ -1017,7 +1018,7 @@ const SES = (() => {
       if (canli()) { if (o.tur === 'ordek') E.ordek(G, t0()); else E.kelebek(G, t0()); }
       soyle(HAVUZ['surpriz_' + o.tur] ? 'surpriz_' + o.tur : 'surpriz');
     });
-    on('kupa', () => { clearTimeout(kupaZ); kupaYap(); });
+    on('kupa', sonuc => { clearTimeout(kupaZ); kupaYap(sonuc); });
     OLAY.on('rakip', r => { try { if (TEMALAR.indexOf(r) >= 0 && r !== tema) { tema = r; if (kip) muzikMod(kip); } } catch (_) {} });
   }
   bagla();
