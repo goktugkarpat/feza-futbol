@@ -1,5 +1,5 @@
 /* Feza Futbol — internetsiz çalışma. index.html için önce ağ, diğerleri için önce önbellek. */
-var CACHE = 'feza-futbol-v13';
+var CACHE = 'feza-futbol-v14';
 var DOSYALAR = [
   './', 'index.html', 'style.css', 'manifest.webmanifest',
   'vendor/three.js',
@@ -50,7 +50,7 @@ var DOSYALAR = [
 self.addEventListener('install', function (e) {
   e.waitUntil(caches.open(CACHE).then(function (c) {
     // bir dosya eksik olsa bile diğerleri önbelleğe girsin
-    return Promise.all(DOSYALAR.map(function (u) { return c.add(u).catch(function () {}); }));
+    return Promise.all(DOSYALAR.map(function (u) { return c.add(new Request(u, { cache: 'reload' })).catch(function () {}); }));
   }).then(function () { return self.skipWaiting(); }));
 });
 
