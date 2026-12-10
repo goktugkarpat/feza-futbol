@@ -5,9 +5,9 @@
   var W = window, D = document;
   var OUT = '#2a2140';
   var RAKIPLER = [
-    { id: 'ayi', ad: 'Ayılar', zorluk: 'Alıştırma maçı, kaybetme yok', a: '#b0703f', b: '#f6e1bf' },
-    { id: 'penguen', ad: 'Penguenler', zorluk: 'Normal maç', a: '#33406b', b: '#e8f4ff' },
-    { id: 'tavsan', ad: 'Tavşanlar', zorluk: 'Zor maç', a: '#ff86b4', b: '#fff1f7' }
+    { id: 'ayi', ad: 'Ayılar', a: '#b0703f', b: '#f6e1bf' },
+    { id: 'penguen', ad: 'Penguenler', a: '#33406b', b: '#e8f4ff' },
+    { id: 'tavsan', ad: 'Tavşanlar', a: '#ff86b4', b: '#fff1f7' }
   ];
   var DEVAM_DURUM = { oyun: 1, gol: 1, altin: 1, tanitim: 1 };
 
@@ -264,16 +264,11 @@
     var kartlar = el('div', 'ff-kartlar', '', menu); K.kartlar = [];
     RAKIPLER.forEach(function (R, i) {
       var k = el('button', 'ff-kart', '', kartlar);
-      k.type = 'button'; k.setAttribute('aria-label', R.ad + '. ' + R.zorluk); k.dataset.rakip = R.id;
+      k.type = 'button'; k.setAttribute('aria-label', R.ad); k.dataset.rakip = R.id;
       k.style.setProperty('--ka', R.a); k.style.setProperty('--kb', R.b); k.style.setProperty('--gec', (i * 0.12) + 's');
       el('div', 'ff-kart-zemin', '<div class="ff-kart-tema">' + SVG.tema(R.id) + '</div>', k);
       var res = el('div', 'ff-kart-resim', SVG.arma(R.id), k);
       el('div', 'ff-kart-arma', SVG.arma(R.id), k);
-      var seviye = el('span', 'ff-kart-zorluk', '', k);
-      seviye.setAttribute('aria-hidden', 'true');
-      for (var seviyeNo = 0; seviyeNo < 3; seviyeNo++) {
-        el('i', seviyeNo <= i ? 'dolu' : '', '', seviye);
-      }
       el('div', 'ff-kart-isaret', '<svg viewBox="0 0 100 100"><path d="' + yildizYol(50, 52, 44, 19) + '" fill="#ffd93b" stroke="' + OUT + '" stroke-width="7" stroke-linejoin="round"/></svg>', k);
       k.addEventListener('click', function () { rakipSec(R.id, true); rakipSesi(R.id); dugmeOlay(null, 'rakip'); });
       K.kartlar.push({ el: k, id: R.id, resim: res });

@@ -22,13 +22,13 @@ BAĞLAYICIDIR. Feza OKUMA BİLMİYOR: ekranda okumayı gerektiren yazı yok (yal
 - **Saha:** 5'e 5, ~32 × 20 m küçük saha; büyük, okunur kaleler (ağ sallanır). Her rakibin kendi sahası/teması (ayıcıklar: orman kenarı çimen;
   penguenler: karlı saha kenarı; tavşanlar: havuç tarlası kenarı) ama SAHA SADE: çizgiler net, çim soluk ve sakin, dekor kenarda/arkada.
   Kenarda sevimli seyirciler (ailemiz, hayvanlar) — kalabalık değil, birkaç sevimli figür + bayraklar.
-- **Maç dengesi:** Ayıcıklar alıştırmadır. Rakip en fazla eşitler, altın golü Feza atar. Penguenler varsayılan normal rakip, Tavşanlar zor rakiptir. Bu iki maçta her iki takım da öne geçebilir ve kazanabilir. İki devrenin sonunda beraberlik varsa ilk golü atan kazanır. Her devre iki dakika sürer.
+- **Maç dengesi:** Üç rakip de Penguenler’in pres, şut ve kaleci ayarlarını kullanır. İlk açılışta Penguenler seçilidir. Her karşılaşmada iki takım da kazanabilir. Her devre iki dakika sürer. İkinci devrenin sonunda beraberlik varsa ilk golü atan kazanır.
 - **Kontrol (5 yaşına uygun, dokunmatik):** ekranın sol yarısında parmağı sürükle → Feza (ya da topa en yakın takım arkadaşı) o yöne koşar. Sağda iki büyük düğme:
   **PAS** (topa yakın arkadaşa otomatik, yumuşak ve hep doğru; top rakipteyse aynı düğme topu kapar — faul yok) ve **ŞUT** (basınca otomatik
   kaleye nişan; uzun basınca güçlenir). Top yakındaysa koşan oyuncu kendiliğinden topa sahip olur (yapışkan top; topu kaybetmek zor).
   **Yıldız Şutu:** oynadıkça (pas, top kapma, şut) dolan yıldız göstergesi dolunca ŞUT düğmesi parlar → sinematik, kısa, eğlenceli süper şut (Pırıl'ın
-  ateş nefesiyle değil, yıldız izli). Alıştırmada çok etkilidir; diğer iki seviyede kaleci kurtarabilir. Klavye yedek: WASD/oklar, X/Z pas, Boşluk/C şut, P mola.
-  Öğrenme desteği en güçlü Ayıcıklarda. Penguen ve Tavşan maçlarında açık pas yolu ve iyi şut açısı avantaj sağlar.
+  ateş nefesiyle değil, yıldız izli). Her rakibin kalecisi Yıldız Şutu’nu kurtarabilir. Klavye yedek: WASD/oklar, X/Z pas, Boşluk/C şut, P mola.
+  Üç maçta da açık pas yolu ve iyi şut açısı avantaj sağlar.
 - **Eğlence anları (özgün, kısa, okunur):** gol → kamera kısa yakın plan, Feza'nın sevinç dansı + takımın koşup sarılması, konfeti tek patlama, anlatıcı;
   Bilbo kurtarışı → kuyruk sallama + havlama; Pırıl kafa vuruşu (süzülüş); top direkten dönünce komik "boing"; rakip kalecisi yanlış yöne atlar;
   maç sonu kupa töreni (Feza kupayı kaldırır, takım zıplar). Ara sıra (maç başına 1–2 kez) sahaya sürpriz: kelebek/ördek yürür gibi zararsız şirinlik.
@@ -49,7 +49,7 @@ BAĞLAYICIDIR. Feza OKUMA BİLMİYOR: ekranda okumayı gerektiren yazı yok (yal
 | `index.html`, `src/cekirdek.js` | renderer, sahne, kamera (yayın kamerası: hafif yüksek, topu yumuşak izler; gol/kupa yakın planları için `KAMERA.odak(...)`), ana döngü (sabit adım 1/60 + çizim), zaman (`ZAMAN.dt`, ağır çekim `ZAMAN.yavas(k,sn)`), girdi (dokunmatik joystick + düğmeler + klavye → `GIRDI`), olay yolu `OLAY.on/emit`, test kancaları `FUTBOL.bilgi()`, `FUTBOL.adim(sn)`, URL bayrakları `?sessiz ?atla ?oto ?hiz=N ?rakip=ayi|penguen|tavsan ?sure=N` | `FUTBOL`, `OLAY`, `GIRDI`, `KAMERA`, `ZAMAN`, `SAHNE` | CEKIRDEK |
 | `src/saha.js` | stadyum, çim, çizgiler, kaleler + AĞ (topa göre sallanır: `SAHA.agSalla(kale, nokta, guc)`), kenar dekoru, seyirciler, gökyüzü, ışık, 3 rakip teması | `SAHA` | SAHA |
 | `src/karakterler.js` | Feza, Pırıl, Bilbo, Baba, Hala + 3 hayvan takımı modelleri ve PROSEDÜREL animasyonlar: `dur, kos, dripling, pas, sut, kafa, kaleci_bekle, kaleci_atla(yon), sevin, uzul, dans, kupa, zipla`; `KARAKTER.olustur(tip, takim) → k` (`k.grup` THREE.Group, `k.anim(ad, {hiz, yon})`, `k.guncelle(dt, hizVektor)`, `k.bakis(aci)`) | `KARAKTER` | KARAKTER |
-| `src/oyun.js` | maç: top fiziği (yuvarlanma, sekme, falso, direk), oyuncu ve takım yapay zekâsı (5'e 5, mevki tutma, pas açıları, kaleci), kontrol geçişi, PAS/ŞUT/top kapma, Yıldız Şutu, rakibe göre maç dengesi, akış (başlama vuruşu, gol, devre, Altın Gol, maç sonu), olaylar | `OYUN` | OYUN |
+| `src/oyun.js` | maç: top fiziği (yuvarlanma, sekme, falso, direk), oyuncu ve takım yapay zekâsı (5'e 5, mevki tutma, pas açıları, kaleci), kontrol geçişi, PAS/ŞUT/top kapma, Yıldız Şutu, ortak maç dengesi, akış (başlama vuruşu, gol, devre, Altın Gol, maç sonu), olaylar | `OYUN` | OYUN |
 | `src/arayuz.js`, `style.css` | giriş ekranı (oyunun adı + rakip seçimi büyük resimli kartlarla + BAŞLA ▶), HUD (skor: takım armaları + rakam, süre: dolan/azalan daire, yıldız göstergesi), PAS/ŞUT düğmeleri (görsel; dokunma `GIRDI`'ye bağlı), mola, devre arası, maç sonu/kupa ekranı, ses düğmesi | `ARAYUZ` | ARAYUZ |
 | `src/efekt.js` | gol konfetisi, Yıldız Şutu izi, şut darbe halkası, çim tozu/ot parçaları, top gölgesi ve hız izi, kutlama ışıltısı (az, kısa), kar/havuç/yaprak gibi tema parçacıkları (çok az) | `EFEKT` | EFEKT |
 | `src/ses.js`, `gen_voice.py`, `sesler/*.mp3` | anlatıcı (EmelNeural, sessizlik kırpılı mp3), düdük, top vuruşu, ağ sesi, direk "boing", tezahürat (sevimli, çocuk ve hayvan sesleri), müzik (neşeli, kodla), Bilbo havlaması, Pırıl sesi; `?sessiz` iken hiç ses yok | `SES` | SES |

@@ -1,5 +1,5 @@
 /* Feza Futbol — oyun.js (sahibi: OYUN)
-   Maç: top fiziği, 5'e 5 yapay zekâ, kontrol, PAS/ŞUT/top kapma, Yıldız Şutu, üç rakibin maç kuralları, akış, olaylar.
+   Maç: top fiziği, 5'e 5 yapay zekâ, kontrol, PAS/ŞUT/top kapma, Yıldız Şutu, ortak maç kuralları, akış, olaylar.
    Efekt/ses çağırmaz; yalnız OLAY.emit. Global: OYUN */
 (function () {
   'use strict';
@@ -38,12 +38,11 @@
   function odak(v, sn, ek) { try { if (window.KAMERA && KAMERA.odak) KAMERA.odak(v, sn, ek); } catch (e) { hata(e); } }
 
   // ---------- durum ----------
-  var MAC = {
-    ayi:     { alistirma: true,  tempo: 1,    pres: 1,    reaksiyon: .32, topKoruma: 1.2, sutArasi: 5,   kaleci: .78, bitiris: .58, yildiz: .40 },
-    penguen: { alistirma: false, tempo: 1.06, pres: 1.15, reaksiyon: .39, topKoruma: .92, sutArasi: 4.4, kaleci: .72, bitiris: .51, yildiz: .36 },
-    tavsan:  { alistirma: false, tempo: 1.15, pres: 1.46, reaksiyon: .46, topKoruma: .70, sutArasi: 3.5, kaleci: .79, bitiris: .41, yildiz: .32 }
+  var rakipTakimlar = ['ayi', 'penguen', 'tavsan'];
+  var kural = {
+    tempo: 1.06, pres: 1.15, reaksiyon: .39, topKoruma: .92,
+    sutArasi: 4.4, kaleci: .72, bitiris: .51, yildiz: .36
   };
-  var kural = MAC.penguen;
   var S = {
     durum: 'baslik', skor: [0, 0], devre: 1, kalan: SURE, sayac: 0, durumT: 0, rakip: 'penguen', kazanan: null, basladi: false,
     golsuz: 0, yildiz: 0, yildizHazir: false, altinT: 0, golBiz: 0, golFeza: 0, golOnlar: 0, ihlal: 0,
@@ -161,7 +160,6 @@
   // ---------- kontrol ----------
   var kontrol = null, kontrolT = 0;
   var girdi = { x: 0, z: 0, pas: false, sut: false }, onceki = { pas: false, sut: false }, sutBasT = -1, sutGuc = 0;
-  var bosGirdiT = 0, otoSutT = 0;
 
   function girdiOku() {
     if (OTO) return otoGirdi();
@@ -271,36 +269,9 @@
     }
   }
 
-  // ---------- zorluk ----------
-  function rakipCarpan() {
-    if (!kural.alistirma) return kural.tempo;
-    var c = 1 - Math.min(0.14, Math.floor(S.golsuz / 40) * 0.05); // Feza zorlanınca rakipler biraz yavaşlar (eskiden çok yavaşlıyordu: hiç atak yoktu)
-    if (S.skor[0] - S.skor[1] >= 2) c *= 1.12;
-    return c;
-  }
-  function rakipKurtarmaOlas(mesafe, guc, kim, pozisyon) {
-    // zorluk: 45 sn gol atamazsak kaleci belirgin şekilde daha geç atlar
-    if (!kural.alistirma) {
-      var mesafePayi = kis((mesafe - 7) * .018, -.12, .22);
-      return kis(kural.kaleci + mesafePayi + (pozisyon || 0) - guc * .12, .18, .94);
-    }
-    var fark = S.skor[0] - S.skor[1];
-    // yakından şut çoğunlukla gol (şut keyfi); öndeyken kaleci biraz daha çok tutar ama zincirleme her şeyi tutmaz
-    var p = .78 - (fark < 2 ? Math.floor(S.golsuz / 45) * .25 : 0);
-    if (fark >= 2) p += 0.12;
-    if (fark >= 3) p += 0.18;
-    if (fark >= 4) p += 0.22;
-    if (fark >= 5) p += 0.25; // çok öndeyken gol yağmuru olmasın (maç 5–7 golde dengelenir)
-    if (mesafe > 15) p += S.golsuz > 45 ? 0.05 : 0.22; else if (mesafe < 9) p -= fark < 2 && S.golsuz > 35 ? .24 : .06; // ceza yayı içi/yakını: kaleci çoğunlukla geç kalır
-    if (mesafe < 5) p -= .06;
-    if (fark < 2 && S.sonKurtarT != null && S.oyunT - S.sonKurtarT < 12) p -= 0.15; // art arda kurtarış zinciri olmasın
-    p += (pozisyon || 0) - (guc || 0) * 0.12;
-    if (S.golsuz > 90 && fark < 3) p = Math.min(p, 0.08);
-    if (fark < 2 && kim === 'feza' && S.golsuz > 25 && (S.golsuzSut || 0) >= 3) p = Math.min(p, (S.golsuzSut >= 4 ? 0.1 : 0.3));
-    if (S.durum === 'altin') p = S.altinT > 25 ? 0 : p - 0.15;
-    if (fark >= 6) p += 0.1;
-    var tavan = fark >= 3 ? .94 : fark >= 1 ? .88 : .78;
-    return kis(p, 0, Math.min(.97, tavan + Math.max(0, pozisyon || 0)));
+  function rakipKurtarmaOlas(mesafe, guc, pozisyon) {
+    var mesafePayi = kis((mesafe - 7) * .018, -.12, .22);
+    return kis(kural.kaleci + mesafePayi + (pozisyon || 0) - guc * .12, .18, .94);
   }
 
   // ---------- vuruşlar ----------
@@ -396,7 +367,7 @@
     // Dar açı ya da önünde savunmacı varken uzak köşeyi bulmak güçleşir.
     // Açık arkadaşın ceza sahasına koşusu ise tek pasla iyi bir vuruş açısı yaratır.
     var mes = Math.hypot(gx - p.pos.x, p.pos.z), pozisyon = 0;
-    if (p.takim === 0 && (!yildiz || !kural.alistirma)) {
+    if (p.takim === 0) {
       var sav = enYakin(onlar, p.pos.x, p.pos.z, true);
       var basili = sav && sav.d < 2.8 && sav.p.pos.x > p.pos.x - .6;
       var pasSonrasi = p.pastanAldi && S.oyunT - p.aldiT < 3.8;
@@ -424,12 +395,11 @@
     // uzaktan ve zayıf şutlar bazen az farkla dışarı/üstten gider (top duvardan sekip oyunda kalır)
     var iska = false;
     if (!yildiz && !direkAnı && p.takim === 0) {
-      var iO = mes > 12 ? .30 : mes > 8 ? .16 : .06;
-      if (kural.alistirma && (S.golsuz > 30 || S.skor[0] <= S.skor[1])) iO = 0; // zorlanırken ya da geride/eşitken şut hep kaleyi bulur
-      if (Math.random() < iO) { iska = true; if (Math.random() < 0.5) tz = (tz > 0 ? 1 : -1) * (KE / 2 + rnd(0.4, 1.2)); else ty = KY + rnd(0.3, 0.8); }
+      var iskaOlasiligi = mes > 12 ? .30 : mes > 8 ? .16 : .06;
+      if (Math.random() < iskaOlasiligi) { iska = true; if (Math.random() < 0.5) tz = (tz > 0 ? 1 : -1) * (KE / 2 + rnd(0.4, 1.2)); else ty = KY + rnd(0.3, 0.8); }
     }
     var dx = gx - top.pos.x, dz = tz - top.pos.z, d = Math.hypot(dx, dz) || 1;
-    var hiz = yildiz ? 21 : p.takim === 0 ? 12.5 + guc * 8 : 10 + rnd(0, 3) * rakipCarpan();
+    var hiz = yildiz ? 21 : p.takim === 0 ? 12.5 + guc * 8 : 10 + rnd(0, 3) * kural.tempo;
     if (p.takim === 0 && !yildiz && d > 11) { hiz = Math.max(hiz, 16 + guc * 4); if (!direkAnı) ty = Math.min(ty, rnd(0.3, 0.7)); } // uzaktan: yere yakın, güçlü
     var T = d / hiz;
     // bizim şutlarımız gözle görülür falsolu: top önce kaleciye doğru gider, sonra köşeye kıvrılır (çocuk için "vay" anı); rakibinki hafif
@@ -455,29 +425,24 @@
     var kurtar, yanlis = false, gec = 0.12;
     if (direkAnı) { kurtar = false; S.direkSay++; }
     else if (yildiz) {
-      kurtar = !kural.alistirma && Math.random() < kis(.12 + (kural.kaleci - .72) + pozisyon * .60 + (mes - 9) * .015, .07, .60);
+      kurtar = Math.random() < kis(.12 + (kural.kaleci - .72) + pozisyon * .60 + (mes - 9) * .015, .07, .60);
       yanlis = !kurtar;
     }
     else if (p.takim === 0) {
-      kurtar = Math.random() < rakipKurtarmaOlas(mes, guc, p.kim, pozisyon);
+      kurtar = Math.random() < rakipKurtarmaOlas(mes, guc, pozisyon);
       if (iska) kurtar = false;
       if (!kurtar) { if (Math.random() < 0.45) yanlis = true; else gec = 0.45; }
       else gec = 0.18;
     } else {
-      // kaybetmek yok: öne geçirecek gol olamaz
-      if (kural.alistirma && (S.skor[1] >= S.skor[0] || S.durum === 'altin')) { kurtar = true; gec = 0.32; }
-      else {
-        var markaj = enYakin(biz, p.pos.x, p.pos.z, true);
-        var uygun = mes < 9 && (!markaj || markaj.d > 1.8 || markaj.p.pos.x > p.pos.x);
-        kurtar = Math.random() < (uygun ? kural.bitiris : mes > 12 ? .88 : kural.bitiris + .19);
-      }
+      var markaj = enYakin(biz, p.pos.x, p.pos.z, true);
+      var uygun = mes < 9 && (!markaj || markaj.d > 1.8 || markaj.p.pos.x > p.pos.x);
+      kurtar = Math.random() < (uygun ? kural.bitiris : mes > 12 ? .88 : kural.bitiris + .19);
       if (rakipIska) kurtar = false;
       if (!kurtar) gec = 0.5;
     }
     if (kurtar) gec = Math.min(gec, T * 0.35); else gec = Math.max(0.05, Math.min(gec, T - 0.4)); // gol olacaksa da dalış görünsün (top çizgiye varmadan ~0,4 sn önce)
     S.kurtarKarar = S.kurtarKarar || [0, 0]; if (kurtar) S.kurtarKarar[hedefKale]++;
-    top.atis = { kale: hedefKale, z: tz, y: ty, t: T, kurtar: kurtar, yanlis: yanlis, gec: gec, gecen: 0, yildiz: !!yildiz, direk: direkAnı,
-      sonSaniye: kural.alistirma && p.takim === 1 && kurtar && (S.skor[1] >= S.skor[0] || S.durum === 'altin') };
+    top.atis = { kale: hedefKale, z: tz, y: ty, t: T, kurtar: kurtar, yanlis: yanlis, gec: gec, gecen: 0, yildiz: !!yildiz, direk: direkAnı };
     S.sonAtis = top.atis;
     kal.dalis = null;
   }
@@ -499,12 +464,10 @@
     if (tur === 'ucanKafa') emit('ucanKafa', { kim: p.kim, takim: tk, pos: pos });
     var kurtar;
     if (p.takim === 0) {
-      var kafaPayi = kural.alistirma ? (S.skor[0] - S.skor[1] >= 3 ? .9 : basti ? .5 : .7) : (basti ? .77 : 1.08);
-      kurtar = Math.random() < Math.min(.94, rakipKurtarmaOlas(d, .3, p.kim) * kafaPayi);
-    }
-    else {
-      if (kural.alistirma && (S.skor[1] >= S.skor[0] || S.durum === 'altin')) kurtar = true;
-      else kurtar = Math.random() < (kural.alistirma ? (S.skor[1] >= 2 ? .92 : .7) : kural.bitiris + .07);
+      var kafaPayi = basti ? .77 : 1.08;
+      kurtar = Math.random() < Math.min(.94, rakipKurtarmaOlas(d, .3) * kafaPayi);
+    } else {
+      kurtar = Math.random() < kural.bitiris + .07;
     }
     top.atis = { kale: hk, z: tz, y: ty, t: T, kurtar: kurtar, yanlis: !kurtar && Math.random() < 0.35, gec: kurtar ? Math.min(0.18, T * 0.35) : Math.max(0.05, Math.min(0.42, T - 0.4)), gecen: 0 };
     S.sonAtis = top.atis; kal.dalis = null;
@@ -580,8 +543,7 @@
   // ---------- yıldız ----------
   function yildizEkle(n) {
     if (S.yildizHazir) return;
-    // Uzun süre gol atamayan çocuk yıldızına daha hızlı ulaşır.
-    n *= kural.alistirma && S.golsuz > 45 ? .6 : kural.yildiz;
+    n *= kural.yildiz;
     if (n >= 3) { if (S.oyunT - (S.sonBuyukEk || -9) < 3) n *= 0.25; else S.sonBuyukEk = S.oyunT; } // art arda pas/şut yağmuru göstergeyi uçurmasın
     if (S.oyunT < (S.yildizKilit || 0)) n *= 0.3; // Yıldız Şutu'ndan sonra bir süre yavaş dolar (maçta 1–3 kez)
     S.yildiz = Math.min(100, S.yildiz + n);
@@ -722,27 +684,6 @@
     // kale: 1 = onların kalesi (+x) → biz attık; 0 = bizim kale → onlar attı
     var takim = kale === 1 ? 0 : 1;
     if (S.durum !== 'oyun' && S.durum !== 'altin') { geriSek(kale); return; }
-    if (kural.alistirma && takim === 1 && S.skor[1] >= S.skor[0]) {
-      // kaybetmek yok: son anda direkten döner
-      S.ihlalOnlendi = (S.ihlalOnlendi || 0) + 1;
-      var bil = biz[4];
-      if (Math.abs(top.pos.z) > KE / 2 - 0.8 || top.pos.y > KY - 0.5) {
-        var dz = top.pos.z > 0 ? KE / 2 : -KE / 2;
-        geriSek(kale); emit('direk', { x: -HL, y: Math.min(top.pos.y, KY), z: Math.abs(top.pos.z) > KE / 2 - 0.8 ? dz : top.pos.z });
-      } else {
-        // Bilbo son anda uzanıp yakalar
-        bil.pos.x = -HL + 0.45; bil.pos.z = kis(top.pos.z, -KE / 2 + 0.4, KE / 2 - 0.4);
-        top.pos.x = -HL + R; top.vel.set(0, 0, 0);
-        var byon = top.pos.z > bil.pos.z ? 1 : -1;
-        if (varAnim('ucarak_kurtar')) { ozel(bil, 'ucarak_kurtar', 1.0, { yon: -byon, yuk: kis((top.pos.y - 0.3) / 1.4, 0, 1) }); bil.yatT = 0.8; bil.yatYan = byon; bil.pos.z = kis(top.pos.z - byon * 0.7, -KE / 2 + 0.3, KE / 2 - 0.3); }
-        else ozel(bil, 'kaleci_atla', 0.7, { yon: top.pos.z > 0 ? 1 : -1 });
-        bil.dalis = null; sahipOl(bil); bil.tutT = 0; bil.tutLimit = 1.1; S.kurtaris[0]++;
-        emit('kurtaris', { kaleci: 'bilbo', takim: 'biz' });
-        if (varAnim('ucarak_kurtar')) { SAY.ucarak = (SAY.ucarak || 0) + 1; emit('ucarakKurtaris', { kim: 'bilbo', takim: 'biz', yon: -byon, pos: { x: top.pos.x, y: top.pos.y, z: top.pos.z } }); }
-        emit('kaleciTuttu', { kim: 'bilbo', takim: 'biz' });
-      }
-      return;
-    }
     top.kaleIci = kale === 1 ? 1 : -1;
     golOldu(takim);
   }
@@ -778,13 +719,13 @@
     if (p.y > 1.0) return;
     // Pası hedefteki arkadaş karşılar; tam hattın üstündeki savunmacı yerden pası kesebilir.
     var bizimPas = top.pasHedef && top.pasHedef.takim === 0 && !top.pasHedef.kaleci && top.pasT > 0 && top.sonVuran && top.sonVuran.takim === 0;
-    // Kademeli maçlarda rakip pasını kesmek için oyuncu pas yoluna girip kapma düğmesine basar.
-    var onlarPas = (!kural.alistirma || S.skor[0] - S.skor[1] >= 2) && top.pasHedef && top.pasHedef.takim === 1 && !top.pasHedef.kaleci && top.pasT > 0 && top.sonVuran && top.sonVuran.takim === 1;
+    // Rakip pasını kesmek için oyuncu pas yoluna girip kapma düğmesine basar.
+    var onlarPas = top.pasHedef && top.pasHedef.takim === 1 && !top.pasHedef.kaleci && top.pasT > 0 && top.sonVuran && top.sonVuran.takim === 1;
     for (var i = 0; i < oy.length; i++) {
       var o = oy[i];
       if (o.vurusBekle > 0 || o.kaleci || o.yavasT > 0) continue;
-      if (onlarPas && o === kontrol && o.kesNiyet > 0 && d2(o.pos.x, o.pos.z, p.x, p.z) < 1.3 && p.y < 0.9) { o.kesNiyet = 0; sahipOl(o); return; } // farkla öndeyken bile PAS/ŞUT'a basan araya girebilir
-      if (bizimPas && o.takim === 1 && (!kural.alistirma || S.golsuz < 55) && S.oyunT - top.vurT > .23 &&
+      if (onlarPas && o === kontrol && o.kesNiyet > 0 && d2(o.pos.x, o.pos.z, p.x, p.z) < 1.3 && p.y < 0.9) { o.kesNiyet = 0; sahipOl(o); return; }
+      if (bizimPas && o.takim === 1 && S.oyunT - top.vurT > .23 &&
           p.y < .72 && hiz < 9 && d2(o.pos.x, o.pos.z, p.x, p.z) < .70) {
         sahipOl(o); return;
       }
@@ -804,7 +745,7 @@
     o.pastanAldi = top.bilincliPas && top.pasHedef === o && top.pasT > 0;
     top.bilincliPas = false;
     top.sahip = o; top.pasHedef = null; top.pasT = 0; top.atis = null; top.egri = 0; o.tutT = 0; o.bosT = 0; o.aldiT = S.oyunT; o.aldiKimden = onceki ? onceki.kim : null;
-    o.koruma = o.takim === 1 ? (kural.alistirma ? (S.skor[0] - S.skor[1] >= 2 ? 1.4 : .9) : 1.0)
+    o.koruma = o.takim === 1 ? 1.0
       : kural.topKoruma + (onceki && onceki.takim === 0 && onceki !== o ? .5 : 0); // yeni alan biraz korunur (top hemen el değiştirmesin); arkadaştan pas alan biraz daha uzun
     emit('topAl', { kim: o.kim });
     if (o.takim === 0 && !o.kaleci) yildizEkle(o.pastanAldi ? 15 : 5);
@@ -889,7 +830,6 @@
         var cizgiye = Math.abs(top.pos.x - gx) < 1.7 && Math.abs(top.pos.z - p.pos.z) < 1.8 && top.pos.y < KY + 0.4;
         if ((dd < 1.25 && dy < 1.4 || cizgiye) && !top.sahip && !top.kaleIci) {
           S.kurtaris[t]++; if (t === 1) S.sonKurtarT = S.oyunT;
-          if (S.sonAtis && S.sonAtis.sonSaniye) SAY.sonSaniye = (SAY.sonSaniye || 0) + 1;
           emit('kurtaris', { kaleci: p.kim, takim: t === 0 ? 'biz' : 'onlar' });
           var ucarak = dl.tip === 'ucarak', tk = t === 0 ? 'biz' : 'onlar';
           if (ucarak) { SAY.ucarak = (SAY.ucarak || 0) + 1; emit('ucarakKurtaris', { kim: p.kim, takim: tk, yon: dl.yan * (t === 0 ? -1 : 1), pos: { x: top.pos.x, y: top.pos.y, z: top.pos.z } }); }
@@ -948,7 +888,6 @@
 
   // ---------- takım arkadaşı yapay zekâsı ----------
   function bizAI(p, dt) {
-    var c = rakipCarpan();
     var bizde = top.sahip && top.sahip.takim === 0, onlarda = top.sahip && top.sahip.takim === 1;
     var bx = top.pos.x, bz = top.pos.z;
     var hx = p.ev[0] + bx * 0.55, hz = p.ev[1] * 0.9 + bz * 0.25;
@@ -1012,7 +951,7 @@
 
   // ---------- rakip yapay zekâsı ----------
   function onlarAI(p, dt) {
-    var c = rakipCarpan(), hz0 = p.hizMax * c;
+    var hz0 = p.hizMax * kural.tempo;
     var bx = top.pos.x, bz = top.pos.z;
     var bizde = top.sahip && top.sahip.takim === 0, onlarda = top.sahip && top.sahip.takim === 1;
     if (top.sahip === p) {
@@ -1031,15 +970,14 @@
       if (p.kararT <= 0) {
         p.kararT = rnd(0.3, 0.6);
         var baski = yak && yak.d < 2.6;
-        // rakip şutu seyrek: takım şutları arasında bekleme (Feza zorlandıkça uzar) — çocuk sürekli kalesinde top görmesin
         var sutHazir = S.oyunT > (S.rakipSutT || 0);
         if (sutHazir && kanattaMi(p) && Math.random() < 0.3) { // kanattan orta: forvet kafaya koşar
-          var oh = ortaHedefi(p); if (oh) { S.rakipSutT = S.oyunT + kural.sutArasi + .5 + (kural.alistirma ? Math.min(2.5, S.golsuz / 30) : 0); orta(p, oh); return; }
+          var oh = ortaHedefi(p); if (oh) { S.rakipSutT = S.oyunT + kural.sutArasi + .5; orta(p, oh); return; }
         }
         var iyiYer = p.pos.x < -HL + 9 && Math.abs(p.pos.z) < 5;
         var acikKose = iyiYer && (!baski || yak.p.pos.x > p.pos.x + .4);
         if (p.pos.x < -HL + 14 && sutHazir && (acikKose || Math.random() < (iyiYer ? .68 : p.pos.x > -HL + 11 ? .12 : .30))) {
-          S.rakipSutT = S.oyunT + kural.sutArasi + (kural.alistirma ? Math.min(2.5, S.golsuz / 30) + (S.skor[1] >= S.skor[0] ? 1 : 0) : 0);
+          S.rakipSutT = S.oyunT + kural.sutArasi;
           sut(p, 0.5, false); return;
         }
         if ((iyiYer && !sutHazir && baski) || (baski && Math.random() < 0.6) || Math.random() < 0.16) {
@@ -1060,8 +998,8 @@
       var kesX = kestir ? Math.min(HL - 1, bx + Math.max(0, surucu.vel.x) * kestir + .35) : bx;
       var kesZ = kestir ? bz + surucu.vel.z * kestir : bz;
       kos(p, kesX - p.pos.x, kesZ - p.pos.z, hz0, bizde ? .25 : .05);
-      // penguenler topa karın üstü kayarak girer (yalnız görünüş; kapma şansı aynı)
-      if (S.rakip === 'penguen' && ey.d < 2.4 && ey.d > 1.2 && !(p.kayT > 0) && (p.kayBekle || 0) <= 0 && Math.random() < 0.8 * dt) {
+      // Her takım aynı mesafede topa kayabilir. Karakterin modeli kendi kayma animasyonunu oynatır.
+      if (ey.d < 2.4 && ey.d > 1.2 && !(p.kayT > 0) && (p.kayBekle || 0) <= 0 && Math.random() < 0.8 * dt) {
         p.kayT = 0.55; p.kayBekle = 3.5;
         if (window.KARAKTER && KARAKTER.animler && KARAKTER.animler.indexOf('kay') >= 0) ozel(p, 'kay', 0.6); else ozel(p, 'pas', 0.5);
       }
@@ -1070,17 +1008,13 @@
       if (bizde && ey.d < 1.45 && p.kapBekle <= 0) {
         var oran = top.sahip.kim === 'feza' ? 1.65 : 1.9; // rakip arada topu kapıp atak yapsın
         if (top.sahip.koruma > 0) oran = 0;
-        if (!kural.alistirma) oran *= kural.pres;
-        else {
-          if (S.skor[0] - S.skor[1] >= 2) oran *= 1.5;
-          if (S.golsuz > 60) oran *= .5;
-        }
+        oran *= kural.pres;
         if (Math.random() < oran * dt) kap(p, top.sahip);
       }
       return;
     }
     // mevki
-    var hx = p.ev[0] + bx * 0.5, hz = p.ev[1] * (S.rakip === 'ayi' ? 0.6 : 0.85) + bz * 0.25; // ayıcıklar tombul tombul omuz omuza
+    var hx = p.ev[0] + bx * 0.5, hz = p.ev[1] * 0.85 + bz * 0.25;
     if (onlarda) {
       var c0 = top.sahip;
       if (p.rol === 'forvet' || p.rol === 'kanat') {
@@ -1115,7 +1049,6 @@
     if (gl > 1) { gx /= gl; gz /= gl; gl = 1; }
     var hiz = p.hizMax * (top.sahip === p ? 0.86 : 1);
     if (gl > 0.08) {
-      bosGirdiT = 0;
       // gevşek top yakın ve aynı yöndeyse hafif mıknatıs
       if (!top.sahip) {
         var dx = top.pos.x - p.pos.x, dz = top.pos.z - p.pos.z, d = Math.hypot(dx, dz);
@@ -1125,7 +1058,6 @@
       }
       p.istek.set(gx * hiz, 0, gz * hiz);
     } else {
-      bosGirdiT += dt;
       p.istek.set(0, 0, 0);
       // dokunulmuyorsa: çok yakındaki gevşek topa kendisi uzan
       // dokunulmuyorsa boştaki topa kendiliğinden yavaşça yürür (yakınsa biraz daha hızlı)
@@ -1136,14 +1068,12 @@
         var dtop = d2(p.pos.x, p.pos.z, top.pos.x, top.pos.z);
         kos(p, top.pos.x - p.pos.x, top.pos.z - p.pos.z, hiz * (dtop < 2.5 ? 0.6 : 0.4), 0.05);
       }
-      // Feza olmayan topçu bir süre (2,6 sn) dokunulmazsa topu Feza'ya verir (pası hemen geri almaz)
-      if (kural.alistirma && top.sahip === p && p.kim !== 'feza' && bosGirdiT > 1.6 && S.oyunT - (p.aldiT || 0) > 2.6 && !OTO) { pasVer(p, biz[0], false); yildizEkle(5); bosGirdiT = 0; }
     }
     // düğmeler
     var pasBas = girdi.pas && !onceki.pas, sutBas = girdi.sut && !onceki.sut, sutBirak = !girdi.sut && onceki.sut;
     if (top.orta && !top.sahip && (pasBas || sutBas)) { if (top.orta.hedef === p) top.orta.basti = true; pasBas = false; sutBas = false; } // orta geliyor: düğme = kafa vur!
-    // kanattan (kale çizgisine yakın) PAS ya da dar açıdan ŞUT → ceza sahasındaki arkadaşa orta (kafa golü fırsatı)
-    if (top.sahip === p && (pasBas || (kural.alistirma && sutBas && !S.yildizHazir && Math.abs(p.pos.z) > 3.8 && p.pos.x > HL - 7.5 && Math.random() < 0.65)) && kanattaMi(p)) {
+    // Kale çizgisine yakın kanattan PAS, ceza sahasına orta açar.
+    if (top.sahip === p && pasBas && kanattaMi(p)) {
       var oh = ortaHedefi(p); if (oh) { orta(p, oh); yildizEkle(10); pasBas = false; sutBas = false; sutBasT = -1; }
     }
     if (pasBas) {
@@ -1158,7 +1088,7 @@
       } else if (!top.sahip && d2(p.pos.x, p.pos.z, top.pos.x, top.pos.z) < 1.4 && top.pos.y < 1.2) {
         sahipOl(p); var h2 = pasHedefiSec(p, gx, gz); if (h2) pasVer(p, h2, false, true);
       } else if (!top.sahip && top.pasHedef && top.pasHedef.takim === 1 && top.sonVuran && top.sonVuran.takim === 1 && top.pos.y < 1.2) {
-        p.kesNiyet = 0.9; // rakip pası yolda: PAS = araya gir (topa uzanır, ulaşınca alır — farkla öndeyken de)
+        p.kesNiyet = 0.9; // PAS ile rakip pasının arasına gir.
       } else if (!top.sahip && !top.kaleIci) {
         p.pasNiyet = 1.3; p.pasNiyetBit = S.oyunT + 1.3; p.sutNiyet = 0; // boş top uzakta: PAS = topa koş, ilk dokunuşta arkadaşa ver ("bastım, olmadı" olmasın)
       }
@@ -1179,17 +1109,6 @@
       sutBasT = -1; sutGuc = 0;
     }
     niyetler(p, dt, gl, hiz);
-    // ceza sahası yakınında topu alan arkadaş çoğunlukla Feza'ya verir (Feza boşa çıkar, golü o atar)
-    if (kural.alistirma && top.sahip === p && p.kim !== 'feza' && p.pos.x > HL - 13 && gl < .16 && !girdi.pas && !girdi.sut && sutBasT < 0) {
-      p.tutT += dt;
-      if (p.tutT > (p.aldiKimden === 'feza' ? 2.6 : 0.6)) { // Feza'dan yeni aldıysa hemen geri vermez (pas boşa çıkmasın)
-        p.tutT = -99;
-        var fz = biz[0], fr = enYakin(onlar, fz.pos.x, fz.pos.z, true);
-        var ortaYeri = kanattaMi(p) || (yandanMi(p) && Math.abs(p.pos.z - fz.pos.z) > 2.2); // yandan da orta: kafa golü maçta 1-2 kez kendiliğinden olsun
-        if (ortaYeri && Math.abs(fz.pos.z) < 4.5 && fz.pos.x > HL - 10 && fz.pos.x < HL - 2.5 && Math.random() < (kanattaMi(p) ? 0.75 : 0.4) && (kanattaMi(p) || S.oyunT > (S.sonOrtaT || -99) + 12)) { S.sonOrtaT = S.oyunT; orta(p, fz); yildizEkle(10); }
-        else if (Math.random() < 0.8 && (!fr || fr.d > 1.2) && d2(fz.pos.x, fz.pos.z, p.pos.x, p.pos.z) < 14) { pasVer(p, fz, hatAcikMi(p.pos.x, p.pos.z, fz.pos.x, fz.pos.z, onlar) < 1.0); yildizEkle(10); }
-      }
-    }
     if (p.sutNiyet > 0) {
       p.sutNiyet -= dt;
       if (top.sahip === p) { p.sutNiyet = 0; sut(p, 0.55, false); }
@@ -1202,12 +1121,6 @@
       else if (top.sahip || p.sutNiyet > 0) p.pasNiyet = 0;
       else if (gl < 0.08) kos(p, top.pos.x - p.pos.x, top.pos.z - p.pos.z, hiz, 0.05);
     }
-    // yalnız parmakla sürükleyen çocuk: topla kalenin dibinde kaleye doğru koşup ~0,9 sn düğmeye basmadıysa kendiliğinden orta güçte şut
-    if (kural.alistirma && top.sahip === p && !OTO && sutBasT < 0 && (S.durum === 'oyun' || S.durum === 'altin') && p.pos.x > HL - 9.5 && Math.abs(p.pos.z) < 5.5 && gx > 0.2 && S.oyunT - (p.aldiT || 0) > 0.4) {
-      otoSutT += dt;
-      if (otoSutT > (p.pos.x > HL - 4 ? 0.45 : 0.75)) { otoSutT = 0; sut(p, 0.6, false); SAY.otoSut = (SAY.otoSut || 0) + 1; }
-    } else otoSutT = 0;
-    if (girdi.pas || girdi.sut) otoSutT = -0.6; // düğmeye basan çocuğun kontrolünü bozmasın
     if (p.atilT > 0) { p.atilT -= dt; p.istek.multiplyScalar(1.4); }
   }
 
@@ -1310,8 +1223,7 @@
   }
 
   function basla(rakip) {
-    S.rakip = Object.prototype.hasOwnProperty.call(MAC, rakip) ? rakip : 'penguen';
-    kural = MAC[S.rakip];
+    S.rakip = rakipTakimlar.indexOf(rakip) >= 0 ? rakip : 'penguen';
     S.kazanan = OYUN.kazanan = null;
     olculeriAl();
     BIZ_T[4].ev[0] = -HL + 0.7; ONLAR_T[4].ev[0] = HL - 0.7;
@@ -1351,7 +1263,6 @@
     if (S.sonAtis && S.sonAtis.yanlis && takim === 0) SAY.yanlisGol = (SAY.yanlisGol || 0) + 1;
     if (takim === 0) { S.golBiz++; S.golsuz = 0; S.golsuzSut = 0; if (kim === 'feza') S.golFeza++; }
     else S.golOnlar++;
-    if (kural.alistirma && S.skor[1] > S.skor[0]) S.ihlal++;
     S.sonGolcu = bul(kim); S.golTakim = takim;
     top.atis = null;
     emit('gol', { takim: takim === 0 ? 'biz' : 'onlar', kim: kim, skor: [S.skor[0], S.skor[1]], yildiz: yildiz, tur: yildiz ? 'yildiz' : (S.sonVurusTur === 'kafa' || S.sonVurusTur === 'ucanKafa' || S.sonVurusTur === 'sut') ? S.sonVurusTur : 'diger' });

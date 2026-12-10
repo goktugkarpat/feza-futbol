@@ -93,12 +93,6 @@ canvas { display: block; touch-action: none; }
 .ff-kart-arma { position: absolute; left: 50%; bottom: -.65em; width: 2.8em; height: 2.8em; transform: translateX(-50%);
   background: #fff; border-radius: 50%; border: .23em solid var(--cz); padding: .19em; box-sizing: border-box; box-shadow: 0 5px 0 var(--cz); opacity: 0; }
 .ff-kart.resimli .ff-kart-arma { opacity: 1; }
-.ff-kart-zorluk { position: absolute; top: .45em; left: .45em; display: flex; align-items: flex-end; gap: .15em;
-  padding: .22em .34em; border: .13em solid #fff2ce; border-radius: .55em; background: #332b43; pointer-events: none; }
-.ff-kart-zorluk i { box-sizing: border-box; width: .36em; height: .48em; border-radius: .13em; background: #766c7b; }
-.ff-kart-zorluk i:nth-child(2) { height: .72em; }
-.ff-kart-zorluk i:nth-child(3) { height: .96em; }
-.ff-kart-zorluk i.dolu { background: #ffdf72; }
 .ff-kart-isaret { position: absolute; right: -.57em; top: -.66em; width: 2.9em; height: 2.9em; transform: scale(0) rotate(-90deg);
   transition: transform .3s cubic-bezier(.3, 1.7, .5, 1); }
 .ff-kart.secili { filter: none; transform: translateY(-.22em) scale(1.03);
