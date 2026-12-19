@@ -93,7 +93,8 @@ Kontrol edilen oyuncunun başının üstünde turuncu bir ok durur. Klavyede ok 
 
 ## Yapım
 
-Bu oyun, Feza'nın babası **Göktuğ Karpat** (@goktugkarpat) ile yapay zekâ yardımcısı **Claude Code** (Anthropic) birlikte çalışarak yapılmıştır.
-Fikirler ve kararlar ailenindir; kod, 3B modeller, saha ve seslendirme düzenlemeleri bu yardımcıyla birlikte yazılmıştır.
+Bu oyun, Feza'nın babası **Göktuğ Karpat** (@goktugkarpat) ile yapay zekâ yardımcıları **Claude Code** (Anthropic) ve **Codex** (OpenAI) birlikte çalışarak yapılmıştır.
+Fikirler ve kararlar ailenindir; kod, 3B modeller, saha ve seslendirme düzenlemeleri bu yardımcılarla birlikte yazılmıştır.
 Feza, Pırıl, Bilbo, Baba ve Hala'nın 3B modelleri ailenin önceki oyunu *Kayıp Işıklar*'dan alınmıştır.
+GitHub'daki kayıtlarda bu yardımcılar ortak yazar olarak görünür: [Claude](https://github.com/claude) ve [Codex](https://github.com/codex).
 Oyun yalnızca Feza için, kâr amacı olmadan yapılmış bir aile projesidir.
