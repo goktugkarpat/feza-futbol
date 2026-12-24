@@ -38,13 +38,13 @@ Rakipler pas yapar, şut çeker; kalecileri köşeye **uçarak kurtarış** yapa
   1. iPad'de **Safari**'yi aç ve yukarıdaki adrese git.
   2. **Paylaş** düğmesine dokun (kutudan yukarı çıkan ok).
   3. Listeden **Ana Ekrana Ekle**'yi seç, sonra **Ekle**'ye dokun.
-  4. Ana ekranda oyunun simgesi belirir; ona dokununca oyun tam ekran, uygulama gibi açılır.
-  5. Bir kez açıldıktan sonra **internetsiz de çalışır** (arabada, uçakta).
-- **Android tablette:** adresi Chrome'da aç, sağ üstteki üç nokta › **Ana ekrana ekle**.
-- **Bilgisayarda:** adresi tarayıcıda aç ya da klasördeki `index.html` dosyasına çift tıkla. Kurulum gerekmez.
-- **Yeni sürüm gelince:** internet varken oyunu kapatıp yeniden aç; kendiliğinden güncellenir.
-- Tableti **yatay** tut; ses için tabletin sessiz düğmesinin kapalı olduğundan emin ol.
+  4. Ana ekrandaki simgeye dokununca oyun tam ekran, uygulama gibi açılır.
+  5. İlk açılışta internet gerekir; dosyalar indikten sonra **internetsiz de çalışır**.
+- **Bilgisayarda:** klasördeki `index.html` dosyasına çift tıkla. Kurulum gerekmez.
 - **Sessiz açma:** adresin sonuna `?sessiz` ekle.
+- **Yeni sürüm gelince:** internet varken oyunu kapatıp yeniden aç; kendiliğinden güncellenir.
+- **Android tablette:** adresi Chrome'da aç, sağ üstteki üç nokta › **Ana ekrana ekle**.
+- Tableti **yatay** tut; ses için tabletin sessiz düğmesinin kapalı olduğundan emin ol.
 
 ## Nasıl oynanır
 
