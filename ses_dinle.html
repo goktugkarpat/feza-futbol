@@ -1,77 +1,24 @@
 <!doctype html>
-<html lang="tr">
-<head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Feza Futbol – sesleri dinle</title>
+<html lang="tr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Feza Futbol – sesleri dinle</title>
 <style>
-  body { font: 16px -apple-system, system-ui, sans-serif; margin: 16px; background: #fdf6ec; color: #223; }
-  h1 { font-size: 22px; } h2 { font-size: 17px; margin: 18px 0 6px; color: #1d3b72; }
-  button { font: inherit; margin: 3px; padding: 8px 12px; border-radius: 10px; border: 1px solid #c9b79c; background: #fff; cursor: pointer; }
-  button:active, button.calan { background: #ffd28a; }
-  .grup { margin: 4px 0 8px; } .grup b { display: inline-block; min-width: 130px; color: #555; font-weight: 600; }
-  p.not { color: #666; font-size: 14px; }
-</style>
-</head>
-<body>
-<h1>Feza Futbol – sesleri dinle</h1>
-<p class="not">Her düğme bir kaydı ya da efekti çalar. Anlatıcı kayıtları <code>sesler/</code> klasöründen gelir; efektler ve müzik kodla üretilir.</p>
-
-<h2>Müzik</h2>
-<div id="muzik"></div>
-<h2>Efektler</h2>
-<div id="efekt"></div>
-<h2>Anlatıcı</h2>
-<div id="anlatici"></div>
-
-<script src="src/ses.js"></script>
+body{margin:0;padding:28px 20px 90px;background:#fff6e4;color:#2b1540;font:17px/1.45 system-ui,sans-serif}main{max-width:1000px;margin:auto}h1{margin:0 0 4px;font-size:30px}h2{margin:30px 0 10px;font-size:20px;border-bottom:3px solid #ffb43c;padding-bottom:4px}
+.k{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:8px}.k.e{grid-template-columns:repeat(auto-fill,minmax(150px,1fr))}
+button{font:inherit;text-align:left;padding:10px 14px;border:2.5px solid #2b1540;border-radius:14px;background:#fff;color:inherit;cursor:pointer}button:hover{background:#ffe9b8}button.c{background:#ff8a1e;color:#fff}small{opacity:.6;display:block;font-size:12px}
+#sus{position:fixed;right:20px;bottom:20px;background:#1d2f63;color:#fff;font-size:20px;padding:12px 26px}</style></head>
+<body><main><h1>Feza Futbol sesleri</h1><p>Düğmeye dokununca çalar. Bu sayfa yalnız büyükler içindir; oyunun parçası değildir.</p><div id="y"></div></main><button id="sus">Sustur</button>
+<script src="sesler/anlatici.js"></script><script src="sesler/efekt.js"></script>
+<script src="sesler/muzik_giris.js"></script><script src="sesler/muzik_orman.js"></script><script src="sesler/muzik_kar.js"></script><script src="sesler/muzik_bahce.js"></script><script src="sesler/muzik_sevinc.js"></script>
 <script>
-(() => {
-  const d = (id) => document.getElementById(id);
-  const dugme = (yer, yazi, f) => { const b = document.createElement('button'); b.textContent = yazi; b.onclick = () => f(b); yer.appendChild(b); return b; };
-
-  // müzik
-  const M = d('muzik');
-  for (const tema of [['ayi', 'Ayıcıklar (ksilofon)'], ['penguen', 'Penguenler (çan)'], ['tavsan', 'Tavşanlar (flüt)']]) {
-    const g = document.createElement('div'); g.className = 'grup'; g.innerHTML = '<b>' + tema[1] + '</b>'; M.appendChild(g);
-    for (const k of [['baslik', 'giriş'], ['oyun', 'maç'], ['altin', 'altın gol'], ['devre', 'devre arası'], ['kupa', 'kupa']]) dugme(g, k[1], () => SES.muzik(k[0], tema[0]));
-  }
-  dugme(M, 'son 20 saniye gerilimi: aç', () => { SES.muzik('oyun'); SES.gerilim(1); });
-  dugme(M, 'gerilimi kapat', () => SES.gerilim(0));
-  dugme(M, 'gol tekrarı (ağır çekim) başlat', () => SES.tekrar(true));
-  dugme(M, 'gol tekrarı bitir', () => SES.tekrar(false));
-  dugme(M, '■ müziği durdur', () => { SES.gerilim(0); SES.muzik(null); });
-
-  // efektler
-  const ADLAR = { duduk: 'düdük (başla)', pas: 'pas "tok"', sut: 'şut "pat"', kafa: 'kafa vuruşu', yildiz: 'Yıldız Şutu (toplanma + vuruş)', toplan: 'Yıldız toplanma (0,3 sn)', yildizVur: 'Yıldız vuruşu', tap: 'kaleci yakaladı "tap"', dalga: 'tribün dalgası (golde)', yavas: 'ağır çekim girişi', ag: 'file "fşşş"', direk: 'direk "boing"',
-    ucarakKurtar: 'UÇARAK KURTARIŞ (hepsi bir arada)', vuuss: 'atlayış / uçan kafa "vuuşş"', eldiven: 'eldiven "şap" (kurtarış)', yereDus: 'yere iniş "pof"', oooh: 'uçarak kurtarışta tribün "ooooh"', ucanKafa: 'UÇAN KAFA (vuuşş + kafa + iniş)',
-    al: 'pas ulaştı "tup + dıng-dıng"', heyecan: 'şutta tribün "oooh"', yey: 'top kapınca tribün "yey"',
-    sekme: 'top sekmesi', kapma: 'top kapma "vuup"', havla: 'Bilbo havlaması', piril: 'Pırıl (ejderha)', fanfar: 'gol fanfarı', cosku: 'tribün coşkusu', ooo: 'tribün "ooo"',
-    alkis: 'alkış', rakipGol: 'rakip golü (yumuşak)', yildizDoldu: 'yıldız doldu', kupa: 'kupa töreni', ordek: 'ördek', kelebek: 'kelebek', tik: 'düğme', saniye: 'son saniyeler', rakip: 'rakip kartı (ayı)' };
-  const EF = d('efekt');
-  for (const ad in ADLAR) dugme(EF, ADLAR[ad], () => SES.efekt[ad]());
-  dugme(EF, 'düdük (devre)', () => SES.efekt.duduk('devre'));
-  dugme(EF, 'düdük (bitiş)', () => SES.efekt.duduk('bitis'));
-  dugme(EF, 'rakip kartı (penguen)', () => SES.efekt.rakip('penguen'));
-  dugme(EF, 'rakip kartı (tavşan)', () => SES.efekt.rakip('tavsan'));
-  dugme(EF, 'büyük gol (yıldızlı)', () => SES.efekt.fanfar(true));
-  dugme(EF, 'yumuşak pas', () => SES.efekt.pas(0.3));
-  dugme(EF, 'hafif şut', () => SES.efekt.sut(0.4));
-  dugme(EF, 'en güçlü şut', () => SES.efekt.sut(1));
-  dugme(EF, 'şut düğmesine uzun basma (güç dolar + şut)', () => SES.efekt.sarj());
-
-  // anlatıcı: her kayıt ayrı düğme (cümlenin kendisi yazılı)
-  const A = d('anlatici'); let calan = null, calanB = null;
-  for (const h in SES.HAVUZ) {
-    const g = document.createElement('div'); g.className = 'grup'; g.innerHTML = '<b>' + h + '</b>'; A.appendChild(g);
-    for (const k of SES.HAVUZ[h]) dugme(g, SES.KAYITLAR[k], (b) => {
-      if (calan) calan.pause(); if (calanB) calanB.classList.remove('calan');
-      calan = new Audio('sesler/' + k + '.mp3'); calanB = b; b.classList.add('calan');
-      calan.onended = () => b.classList.remove('calan'); calan.onerror = () => { b.textContent += ' (kayıt yok)'; b.classList.remove('calan'); };
-      calan.play();
-    });
-  }
+(function () {
+  var y = document.getElementById('y'), calan = [], dugme = null;
+  function sus() { calan.forEach(function (a) { a.pause(); }); calan = []; if (dugme) dugme.classList.remove('c'); dugme = null; }
+  function cal(d, L, don) { var ayni = dugme === d; sus(); if (ayni) return; dugme = d; d.classList.add('c'); calan = L.map(function (b) { var a = new Audio('data:audio/mpeg;base64,' + b); a.loop = !!don; a.onended = function () { if (dugme === d) sus(); }; a.play(); return a; }); }
+  function bolum(ad, sinif) { var h = document.createElement('h2'), k = document.createElement('div'); h.textContent = ad; k.className = 'k ' + (sinif || ''); y.append(h, k); return k; }
+  function ekle(k, yazi, alt, L, don) { var d = document.createElement('button'), s = document.createElement('small'); d.textContent = yazi; s.textContent = alt; d.append(s); d.onclick = function () { cal(d, L, don); }; k.append(d); }
+  var MUZ = { giris: 'Giriş ekranı', orman: 'Orman (ayıcıklar)', kar: 'Kar (penguenler)', bahce: 'Bahçe (tavşanlar)', sevinc: 'Gol sevinci' }, k = bolum('Müzik');
+  for (var m in MUZ) if (window.SES_MUZIK && SES_MUZIK[m]) ekle(k, MUZ[m], Math.round(SES_MUZIK[m].s) + ' sn, durmadan döner', [SES_MUZIK[m].a, SES_MUZIK[m].b], true);
+  k = bolum('Anlatıcı'); for (var a in window.SES_ANLATICI || {}) ekle(k, SES_ANLATICI[a].m, a, [SES_ANLATICI[a].b]);
+  k = bolum('Efektler', 'e'); for (var e in window.SES_EFEKT || {}) ekle(k, e, '', [SES_EFEKT[e]]);
+  document.getElementById('sus').onclick = sus;
 })();
-</script>
-</body>
-</html>
+</script></body></html>

@@ -3,7 +3,7 @@
 # Bütün oyunlarda aynı dosyadır; yalnız aşağıdaki üç satır oyuna göre değişir. Gönderilmeyecek dosyalar .gitignore'da yazar.
 DEPO='goktugkarpat/feza-futbol'
 AD='Feza Futbol'
-ON_ADIM=''
+ON_ADIM='python3 tools/sw_uret.py'
 
 cd "$(dirname "$0")" || exit 1
 URL="https://github.com/$DEPO.git"

@@ -1,0 +1,37 @@
+/* Feza Futbol giriş ekranı. Yalnız transform/opacity canlanır. */
+#giris{--ink:#2b1540;--b:1;position:fixed;inset:0;z-index:20;overflow:hidden;visibility:hidden;pointer-events:none;touch-action:none;-webkit-user-select:none;user-select:none}
+#giris.acik{visibility:visible;pointer-events:auto}#giris:not(.acik)>:not(.gsilme){display:none}#giris:not(.acik) *{animation-play-state:paused!important}
+#giris svg{display:block;width:100%;height:auto;overflow:visible}#giris img{display:block;pointer-events:none;-webkit-user-drag:none}
+.gisik{position:absolute;left:0;right:0;top:0;height:26%;pointer-events:none;background:radial-gradient(ellipse 52% 54% at 50% 46%,rgba(255,255,255,.55) 0,rgba(255,255,255,.32) 50%,rgba(255,255,255,0) 100%)}
+.gd{appearance:none;-webkit-appearance:none;border:0;padding:0;margin:0;background:none;display:block;flex:none;position:relative;touch-action:none;cursor:pointer;outline:none;border-radius:50%;pointer-events:auto}
+.gd i{display:block;position:relative;transition:transform .08s ease-out;transform-origin:50% 80%}.gd.bas i{transform:translateY(5%) scale(1.03,.88)}.gd:focus-visible{box-shadow:0 0 0 6px #fff}
+
+.gbaslik{position:absolute;left:0;right:0;top:calc(36px + 8px*var(--b));pointer-events:none;transition:transform .3s cubic-bezier(.5,-.4,.8,.5)}
+.gst{position:relative;height:1.12em;margin:0 auto}.ghf{position:absolute;top:0;transform:translateY(var(--y)) rotate(var(--a))}
+.acik .ghf svg{animation:gdus .72s cubic-bezier(.34,1.45,.5,1) var(--g) backwards,gsal 4.6s ease-in-out calc(.9s + var(--g)*1.6) infinite;transform-origin:50% 88%}
+.acik .ghf.o svg{animation:gdus .72s cubic-bezier(.34,1.45,.5,1) var(--g) backwards,gtopz 2.3s cubic-bezier(.4,0,.6,1) 1.4s infinite}
+@keyframes gdus{0%{transform:translateY(-1.5em) scale(.5,1.2);opacity:0}8%{opacity:0}34%{opacity:1}100%{transform:none}}
+@keyframes gsal{0%,18%,100%{transform:none}5%{transform:translateY(-.12em) scale(.96,1.06)}10%{transform:scale(1.05,.94)}14%{transform:translateY(-.02em)}58%{transform:translateY(-.045em) rotate(1.8deg)}}
+@keyframes gtopz{0%,46%,100%{transform:none}52%{transform:scale(1.08,.9)}66%{transform:translateY(-.24em) scale(.97,1.04) rotate(-10deg)}80%{transform:scale(1.1,.88)}88%{transform:translateY(-.05em)}}
+
+.galt{position:absolute;left:0;right:0;bottom:72px;display:grid;grid-template-columns:1fr auto 1fr;align-items:end;padding:0 max(env(safe-area-inset-left),env(safe-area-inset-right),calc(26px*var(--b)),14px);column-gap:calc(26px*var(--b));transition:transform .3s cubic-bezier(.5,-.4,.8,.5);pointer-events:none}
+.goynat{width:calc(218px*var(--b));grid-column:2}.acik .goynat{animation:gnabiz 1.5s ease-in-out infinite}
+@keyframes gnabiz{0%,100%{transform:none}38%{transform:translateY(-5%) scale(1.03,1.05)}62%{transform:scale(1.03,.97)}}
+.gmad{display:flex;justify-content:center;align-items:center;gap:calc(12px*var(--b))}
+.gm{width:calc(126px*var(--b));transition:transform .25s cubic-bezier(.34,1.6,.5,1)}.gm.sec{transform:scale(1.17) translateY(-4%);z-index:2}.gm .hs{opacity:0;position:absolute;inset:0}.gm.sec .hs{opacity:1}.gm.sec .hl{opacity:0}.gm .hl{position:relative}
+.gm .yuva{position:absolute;left:7%;right:7%;top:6.7%;aspect-ratio:1;border-radius:50%;overflow:hidden}.gm .yuva img{position:absolute;left:50%;top:4%;height:95%;transform:translateX(-50%)}
+.acik .gm.sec .yuva img{animation:gbas 1.9s ease-in-out infinite}@keyframes gbas{0%,100%{transform:translateX(-50%) rotate(-5deg)}50%{transform:translateX(-50%) translateY(-4%) rotate(5deg)}}
+.gm[aria-label^=Tav] .yuva img{top:-25%;height:124%}.gm .gyl{position:absolute;inset:0}.gyl .dolu{transform-box:view-box}
+.acik .altin .gyl .dolu{animation:gpar 2.4s ease-in-out infinite}.acik .altin .gyl .y2{animation-delay:.18s}.acik .altin .gyl .y3{animation-delay:.36s}@keyframes gpar{0%,30%,100%{transform:none}12%{transform:scale(1.28) rotate(9deg)}22%{transform:scale(.95)}}
+.gkupa.altin i:before{content:'';position:absolute;z-index:-1;left:-22%;right:-22%;top:-26%;bottom:-8%;background:radial-gradient(closest-side,rgba(255,250,190,.98) 0,rgba(255,224,90,.7) 45%,rgba(255,220,80,0) 100%)}.acik .gkupa.altin i:before{animation:gisi 1.8s ease-in-out infinite}@keyframes gisi{0%,100%{transform:scale(.88);opacity:.75}50%{transform:scale(1.12);opacity:1}}
+.graf{display:flex;justify-content:center;align-items:flex-end;gap:calc(16px*var(--b))}.gdolap{width:calc(272px*var(--b))}.gkupalar{display:flex;justify-content:space-evenly;margin-bottom:-3%;position:relative;z-index:1}
+.gkupa{width:30%;border-radius:20%}.gkupa img{position:absolute;left:50%;top:17%;height:28%;width:auto;transform:translateX(-50%)}
+.gtopdg{width:calc(112px*var(--b))}.gtop{display:block}.acik .gtop{animation:gyuv 5s ease-in-out infinite}@keyframes gyuv{0%,100%{transform:rotate(-14deg)}50%{transform:rotate(14deg) translateY(-4%)}}
+.gnokta{display:flex;justify-content:center;gap:5%;height:calc(14px*var(--b));margin-top:4%}.gnokta b{width:calc(9px*var(--b));height:calc(9px*var(--b));border-radius:50%;background:#fff;border:calc(3px*var(--b)) solid var(--ink)}.gnokta b.on{background:#ffd23a;transform:scale(1.25)}
+
+[data-duzen=kisa] .galt{grid-template-columns:auto 1fr auto}[data-duzen=kisa] .gmad{grid-column:1;gap:7px}[data-duzen=kisa] .gm{width:calc(98px*var(--b))}[data-duzen=kisa] .goynat{grid-column:3;grid-row:1;width:calc(180px*var(--b))}
+[data-duzen=kisa] .graf{position:fixed;left:0;right:0;top:44px;padding:0 max(env(safe-area-inset-left),env(safe-area-inset-right),18px);justify-content:space-between;align-items:flex-start;flex-direction:row-reverse}[data-duzen=kisa] .gdolap{width:calc(208px*var(--b))}[data-duzen=kisa] .gtopdg{width:calc(94px*var(--b))}
+[data-duzen=dikey] .galt{grid-template-columns:1fr auto 1fr;row-gap:calc(20px*var(--b))}[data-duzen=dikey] .gmad{grid-column:1/4;grid-row:1;gap:calc(26px*var(--b))}[data-duzen=dikey] .goynat{grid-row:2}
+[data-duzen=dikey] .graf{display:contents}[data-duzen=dikey] .gdolap{grid-column:1;grid-row:2;justify-self:center;align-self:center;width:calc(220px*var(--b))}[data-duzen=dikey] .gtopdg{grid-column:3;grid-row:2;justify-self:center;align-self:center}
+.gsus{position:absolute;inset:0;pointer-events:none}.gyz{position:absolute;width:calc(26px + 16px*var(--b));pointer-events:none}
+.gsilme{position:absolute;left:50%;top:50%;visibility:hidden;pointer-events:none;z-index:9;will-change:transform}

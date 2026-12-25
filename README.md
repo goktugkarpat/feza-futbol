@@ -1,7 +1,7 @@
 # Feza Futbol ⚽⭐
 
-5 yaşındaki Feza için yapılmış, çizgi film tarzında üç boyutlu küçük saha futbolu. Feza kendi takımı **Feza'nın Yıldızları** ile
-(turuncu-lacivert forma, göğüste yıldız) sevimli hayvan takımlarına karşı oynar. Üç rakip de Penguenler’in maç temposunda oynar. Feza okuma bilmediği için her şey
+5 yaşındaki Feza için yapılmış, boyalı çizgi film tarzında üç boyutlu küçük saha futbolu. Feza kendi takımı **Feza'nın Yıldızları** ile
+(turuncu-lacivert forma, göğüste yıldız) sevimli hayvan takımlarına karşı oynar. Feza okuma bilmediği için her şey
 resimlerle, simgelerle ve anlatıcının sesiyle anlatılır.
 
 **Oyna:** https://goktugkarpat.github.io/feza-futbol/
@@ -18,14 +18,11 @@ resimlerle, simgelerle ve anlatıcının sesiyle anlatılır.
 
 ## Rakipler
 
-Giriş ekranında resimli kartlardan biri seçilir. Her takımın kendi sahası vardır:
+Giriş ekranında üç yuvarlak resimden biri seçilir; arkadaki saha ve ısınan takım hemen değişir. Her takımın kendi sahası, huyu ve maçta bir sürprizi vardır:
 
-1. **Ayıcıklar** orman kenarındaki çimen sahada oynar.
-2. **Penguenler** karlı sahada paytak adımlarla koşar. Oyun ilk açıldığında bu takım seçilidir.
-3. **Tavşanlar** havuç tarlasının yanındaki sahada zıplayarak koşar.
-
-Rakipler pas yapar, şut çeker; kalecileri köşeye **uçarak kurtarış** yapar. Gol yiyince komik komik üzülürler
-(ayıcık gözlerini ovar, penguen yüzgeçleriyle yere vurur, tavşan dizlerini tutup sallanır), gol atınca sevimli sevinirler.
+1. **Ayıcıklar** — ormanda oynar; ağır ve yaylanarak koşar. Sürpriz: bal küpü devrilir, balın üstünden geçen yavaşlar.
+2. **Penguenler** — karda oynar; paytak koşar, topa göbek üstü kayar. Sürpriz: dev kartopu sahadan yuvarlanıp geçer.
+3. **Tavşanlar** — çiçekli bahçede oynar; zıplaya zıplaya koşar. Sürpriz: yerden dev havuç çıkar, topu sektirir.
 
 | | |
 |---|---|
@@ -48,53 +45,41 @@ Rakipler pas yapar, şut çeker; kalecileri köşeye **uçarak kurtarış** yapa
 
 ## Nasıl oynanır
 
-1. Bir rakip kartına dokun, sonra büyük yeşil ▶ düğmesine bas.
-2. Ekranın **sol yarısında** parmağını sürükle: parmağın değdiği yerde küçük bir yön çemberi belirir, Feza (ya da topa en yakın
-   takım arkadaşı) o yöne koşar. Top yakındaysa oyuncu topu kendiliğinden alır.
-3. Sağdaki iki büyük düğme:
-   - **Pas** (mavi, kavisli ok) — top en uygun takım arkadaşına yumuşakça gider. Top rakipteyse düğme turuncu mıknatısa döner ve topu kapar.
-   - **Şut** (kırmızı, top) — kendiliğinden kaleye nişan alır; uzun basınca güçlenir.
-4. Pas verdikçe, top kaptıkça ve şut çektikçe **yıldız** dolar. Dolunca şut düğmesi parlar: şimdi basılan şut, yıldız izli
-   bir **Yıldız Şutu** olur. Üç rakibin kalecisi de bu şutu kurtarabilir.
+1. Rakibini seç, sonra ortadaki **top biçimli ▶** düğmesine bas. Feza'ya dokununca sevinç hareketi yapar.
+2. Ekranın **sol yarısında** parmağını sürükle: Feza o yöne koşar. Top yakındaysa kendiliğinden alır.
+3. Sağda iki büyük düğme vardır:
+   - **Pas** — top en uygun arkadaşa gider. Top rakipteyken düğme mıknatısa döner ve topu kapar.
+   - **Şut** — dokununca iyi, basılı tutup bırakınca güçlü şut çeker.
+4. Düğme yerine **kaleye dokunmak şut, bir arkadaşa dokunmak pas** sayılır.
+5. Rakip topa gelirken bunu belli eder. O sırada yön değiştiren ya da pas veren çocuk **çalım** atar, rakip komik biçimde oturur.
+6. Oynadıkça şut düğmesinin çevresindeki halka dolar. Dolunca düğme altın yıldız olur: sıradaki şut **Yıldız Şutu**'dur.
 
-### Kafa golleri ve uçarak kurtarışlar
+Kanattan gelen ortalara kafa ve **uçan kafa** vurulur, kaleciler köşeye uçar. Gol olunca Feza yakından görünür:
+**ekrana her dokunuşta başka bir dans yapar**, arkadaşları onu taklit eder. Bazı goller ağır çekimle bir kez daha gösterilir; dokununca geçilir.
 
-- Kanattaki arkadaş ceza sahasına **orta** yapar. Top baş hizasında gelirse oyuncu zıplayıp **kafa** vurur,
-  alçak gelirse kendini yatay atıp **uçan kafa** yapar. Orta gelirken ŞUT'a basınca kafa vuruşunu çocuk kendisi yapar.
-- Kaleciler (Bilbo da) köşeye giden şutlara **uçarak** atlar, yüksek topları havada tutar ya da yumruklar.
-- Bu anlarda kamera kısa bir an yavaşlar; kafa golleri tekrarda yandan gösterilir.
+| | |
+|---|---|
+| ![Uçan kafa](ekran/ucankafa.jpg) | ![Gol tekrarı](ekran/tekrar.jpg) |
 
-![Feza uçan kafa vuruyor](ekran/ucankafa.jpg)
-
-Maç iki devredir (her biri 2 dakika), arada kısa bir mola verilir. Gol olunca kamera kısa bir yakın plana geçer, takım sarılır,
-konfeti patlar. Uzaktan atılan gollerde kamera önce ağa giren topu, sonra golü atanı gösterir.
-
-**Gol tekrarı:** Feza'nın takımı gol atınca gol bir kez daha, ağır çekimle gösterilir: bazen kale arkasından, bazen yandan,
-yerden bakan bir açıyla (Yıldız Şutu gollerinde hep kale arkasından). Ekranın kenarında film şeridi çerçevesi görünür. Ekrana ya da ▶▶ düğmesine
-dokununca tekrar geçilir.
-
-![Gol tekrarı](ekran/tekrar.jpg)
-
-Maç sonunda kazanan takımın kaptanı kupayı kaldırır.
+Maç iki dakikalık iki devredir. Berabere biterse **Altın Gol** oynanır. Kazanılan kupa giriş ekranındaki rafa konur ve yeni bir top
+(bal, kartopu, havuç, gökkuşağı) açılır; kupalar yeniden kazandıkça yıldızlanır. Kaybedince de eli boş dönülmez.
 
 ![Kupa töreni](ekran/kupa.jpg)
 
-Kontrol edilen oyuncunun başının üstünde turuncu bir ok durur. Klavyede ok tuşları / WASD (koşu), X ya da Z (pas), Boşluk ya da C (şut), P (mola) de çalışır.
+Klavyede ok tuşları / WASD (koşu), X ya da Z (pas), Boşluk ya da C (şut), P (mola) de çalışır.
 
 ## Ebeveyn için notlar
 
-- Her rakip öne geçebilir ve maçı kazanabilir. İkinci devre berabere biterse **Altın Gol** oynanır. İlk gol maçı bitirir.
-- Ekranda okumayı gerektiren yazı yoktur (yalnız başlıkta oyunun adı; skor rakamla). Anlatıcı (doğal Türkçe kadın sesi) kısa cümlelerle eşlik eder.
-- Oyun kişisel veri toplamaz.
-- Hedef: M1 iPad'de saniyede 60 kare. Açılışın ilk saniyelerinde kare süresi ölçülür; cihaz zorlanıyorsa gölgeler ve çizim
-  çözünürlüğü kendiliğinden hafifletilir. Oyun sırasında kare süresi uzarsa çözünürlük biraz daha düşer, düzelince geri çıkar.
-- Anlatıcının bütün cümleleri klasördeki `ses_dinle.html` sayfasından tek tek dinlenebilir.
+- **Zorluk kendini ayarlar:** kolay kazanılan maçlar ve yıldızlanan kupalar rakibi güçlendirir, üst üste kayıplar yumuşatır. İlk maçın başında kısa bir alışma payı vardır.
+- Ekranda okumayı gerektiren yazı yoktur (yalnız oyunun adı ve rakamlar). Doğal Türkçe kadın sesi kısa cümlelerle eşlik eder; bütün sesler `ses_dinle.html` sayfasından dinlenebilir.
+- Oyun kişisel veri toplamaz. Kupalar yalnız oynanan cihazda saklanır.
+- iPad zorlanırsa çizim çözünürlüğü kendiliğinden biraz düşer.
 - **GitHub'a göndermek:** klasördeki `yayinla.command` dosyasına çift tıkla.
 
 ## Yapım
 
 Bu oyun, Feza'nın babası **Göktuğ Karpat** (@goktugkarpat) ile yapay zekâ yardımcıları **Claude Code** (Anthropic) ve **Codex** (OpenAI) birlikte çalışarak yapılmıştır.
 Fikirler ve kararlar ailenindir; kod, 3B modeller, saha ve seslendirme düzenlemeleri bu yardımcılarla birlikte yazılmıştır.
-Feza, Pırıl, Bilbo, Baba ve Hala'nın 3B modelleri ailenin önceki oyunu *Kayıp Işıklar*'dan alınmıştır.
+Feza, Pırıl, Bilbo ve hayvan karakterlerinin boyalı modelleri ailenin *Pırıl'ın Uçuş Okulu* oyunundan uyarlanmış, Baba ve Hala aynı dilde yeniden yapılmıştır.
 GitHub'daki kayıtlarda bu yardımcılar ortak yazar olarak görünür: [Claude](https://github.com/claude) ve [Codex](https://github.com/codex).
 Oyun yalnızca Feza için, kâr amacı olmadan yapılmış bir aile projesidir.
