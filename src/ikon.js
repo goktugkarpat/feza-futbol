@@ -47,15 +47,15 @@ kilit:'data:image/webp;base64,UklGRrgOAABXRUJQVlA4WAoAAAAQAAAArwAAxQAAQUxQSOsBAA
 
   /* ---------- toplar ---------- */
   function topIc(tur) {
-    var n = ++no, ic = '', a, i, R = 43, G = { yildiz: ['#ffffff', '#fffaf0', '#d8cdea'], bal: ['#fff0a0', '#ffc22e', '#e08a12'], kartopu: ['#ffffff', '#e4f5ff', '#9cc8ee'], havuc: ['#ffc07a', '#ff8f2a', '#de5f10'], gokkusagi: ['#ffffff', '#fffaf0', '#d8cdea'] }[tur] || null;
+    var n = ++no, ic = '', a, i, R = 43, G = { yildiz: ['#ffffff', '#fffaf0', '#d8cdea'], bal: ['#ff9aa8', '#ff4a68', '#d01e4e'], kartopu: ['#ffffff', '#e4f5ff', '#9cc8ee'], havuc: ['#ffc07a', '#ff8f2a', '#de5f10'], gokkusagi: ['#ffffff', '#fffaf0', '#d8cdea'] }[tur] || null;
     if (!G) return topIc('yildiz');
     if (tur === 'yildiz') {
       ic += '<path d="' + besgen(50, 50, 16.500, -Math.PI / 2) + '" fill="#1d2f63" stroke="#1d2f63" stroke-width="3"/>';
       for (i = 0; i < 5; i++) { a = -Math.PI / 2 + i * Math.PI * .4; var x = 50 + Math.cos(a) * 41, y = 50 + Math.sin(a) * 41; ic += '<path d="M' + f1(50 + Math.cos(a) * 17) + ' ' + f1(50 + Math.sin(a) * 17) + 'L' + f1(50 + Math.cos(a) * 28) + ' ' + f1(50 + Math.sin(a) * 28) + '" stroke="#1d2f63" stroke-width="3"/><path d="' + besgen(x, y, 14.500, a + Math.PI) + '" fill="#1d2f63" stroke="#1d2f63" stroke-width="3"/>'; var b = a + Math.PI / 5; ic += '<path d="M' + f1(50 + Math.cos(a + .4) * 34) + ' ' + f1(50 + Math.sin(a + .4) * 34) + 'L' + f1(50 + Math.cos(b) * 28.500) + ' ' + f1(50 + Math.sin(b) * 28.500) + 'L' + f1(50 + Math.cos(b + .24) * 34) + ' ' + f1(50 + Math.sin(b + .24) * 34) + '" stroke="#b9acd4" stroke-width="2"/>'; }
       ic += '<path d="' + yildizYol(50, 50.500, 11, 5) + '" fill="#ffd23a" stroke="#ffd23a" stroke-width="1.500"/>';
-    } else if (tur === 'bal') {
-      for (i = -2; i < 3; i++) for (a = -2; a < 3; a++) { var hx = 50 + i * 19, hy = 52 + a * 22 + (i % 2 ? 11 : 0); ic += '<path d="M' + (hx - 12) + ' ' + hy + 'l6 -10.500h12l6 10.500l-6 10.500h-12z" stroke="#c96f0a" stroke-width="2.500"/>'; }
-      ic += '<path d="M4 2H96V40C90 44 86 38 82 40C78 42 80 58 73 58C66 58 70 42 62 40C54 38 56 50 49 50C42 50 45 38 36 38C28 38 32 66 24 66C16 66 20 42 4 40Z" fill="#ffdf62" stroke="#c96f0a" stroke-width="3"/><path d="M25 50V58M49 38V43" stroke="#fffbd6" stroke-width="3.500"/>';
+    } else if (tur === 'bal') { // çilek topu; adı eski kayıtlar bozulmasın diye değişmedi
+      [[28, 46], [50, 50], [72, 46], [17, 64], [39, 67], [61, 67], [83, 64], [29, 83], [51, 85], [72, 82]].forEach(function (c) { ic += '<path d="M' + c[0] + ' ' + (c[1] - 4) + 'q4.500 5.500 0 8.500q-4.500 -3 0 -8.500z" fill="#ffe28a" stroke="#c01c48" stroke-width="1.800"/>'; });
+      ic += '<path d="M50 34L35 45L33 31L14 33L26 20L16 4H84L74 20L86 33L67 31L65 45Z" fill="#6cc83a" stroke="' + INK + '" stroke-width="4.500"/><path d="M50 27V10M37 32L43 15M63 32L57 15" stroke="#3f9a2c" stroke-width="3"/>';
     } else if (tur === 'kartopu') {
       ic += '<path d="M20 74C36 88 66 86 84 62C82 84 60 98 40 92Z" fill="#a9d2f2"/><path d="M62 70C68 70 72 67 75 63M22 44C22 38 25 33 29 30" stroke="#a9d2f2" stroke-width="4"/>';
       for (i = 0; i < 6; i++) ic += '<g transform="rotate(' + i * 60 + ' 50 50)"><path d="M50 50V24M50 33L43 27M50 33L57 27" stroke="#5a9be0" stroke-width="4.500"/></g>';

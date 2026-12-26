@@ -3,7 +3,7 @@
    Eski önbellekleri silerken YALNIZ 'feza-futbol-' ile başlayanları siler (aynı sitedeki diğer oyunlara dokunmaz). */
 'use strict';
 const PREFIX = 'feza-futbol-';
-const SURUM = 'cb8af374c0';
+const SURUM = '2f74f6162a';
 const CACHE = PREFIX + 'v' + SURUM;
 const DOSYALAR = [
   './',

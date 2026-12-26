@@ -301,7 +301,7 @@
   function yonOku(a, i) { return !a ? 0 : a.length ? a[i] : i ? (a.z || 0) : (a.x || 0); }
   function etkiOyuncu(p) {
     p.yavasla = 1; var e = etki(p); if (!e) return;
-    if (e.yavas) { p.yavasla = typeof e.yavas === 'number' ? e.yavas : .45; if (!p.ozelAnim && !p._bal) { duygu(p, 'saskin'); p.duyguT = .8; } p._bal = true; } else p._bal = false;
+    if (e.yavas) { p.yavasla = typeof e.yavas === 'number' ? e.yavas : .45; if (!p.ozelAnim && !p._yapis) { duygu(p, 'saskin'); p.duyguT = .8; } p._yapis = true; } else p._yapis = false;
     if ((e.hopla || e.sek) && p.ucusT <= 0 && !p.dalis) { p.ucusT = p.ucusS = .6; p.ucusY = e.hopla ? (e.R || .8) * 2 + .2 : .5; ozel(p, 'zipla', .6); say('hopladi'); }
     if (e.it && e.pay) { p.pos.x += yonOku(e.it, 0) * e.pay; p.pos.z += yonOku(e.it, 1) * e.pay; }
     if (e.sek) { p.vel.x = yonOku(e.sek, 0) * 3.5; p.vel.z = yonOku(e.sek, 1) * 3.5; }

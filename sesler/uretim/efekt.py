@@ -113,7 +113,7 @@ E['kopek_op'] = bicim([(ezik(R('op'), .09, 900, 2200, 2), .7, 0), (tik(R('op2'),
 # ---- ayak sesi: yere göre ----
 for v in (1, 2, 3): r = R('ay', v); E[f'adim_cim{v}'] = bicim([(tok(118 + 12 * v, .04, .6), .5, 0), (toz(r, .06, 700, 3600), .5, 0)], -27); E[f'adim_kar{v}'] = bicim([(cit(r, 34, .07, 900, 3800, .8), .8, 0), (tok(130 + 10 * v, .04, .4), .3, 0)], -27)
 # ---- sürprizler ----
-r = R('bal'); E['bal'] = oda(karis([(tok(150, .12, .9), .8, 0), (cubuk(r, 340, TAS, .10, .6, .6), .4, 0), (kabar(r, 9, .9, 170, 420, .06), .8, .15), (ezik(r, .8, 300, 900, 1.6), .45, .12), (boing(130, 90, .5, 5, .18), .35, .5)]), 0, -17)
+r = R('bal'); E['recel'] = oda(karis([(tok(150, .12, .9), .8, 0), (cubuk(r, 340, TAS, .10, .6, .6), .4, 0), (kabar(r, 9, .9, 170, 420, .06), .8, .15), (ezik(r, .8, 300, 900, 1.6), .45, .12), (boing(130, 90, .5, 5, .18), .35, .5)]), 0, -17)
 for v in (1, 2): r = R('yap', v); E[f'yapis{v}'] = bicim([(ezik(r, .15, 380, 1500, 2), .7, 0), (kabar(r, 3, .10, 260, 600, .03), .5, .04)], -23)
 r = R('krt'); sn = 2.6; t = T(sn); z = np.sin(np.pi * t / sn) ** .8; E['kartopu'] = kenar(bicim([(tepe(lp(r.standard_normal(len(t)), 240) * z * (1 + .5 * np.sin(2 * np.pi * 3.1 * t))), .9, 0), (tepe(bp(r.standard_normal(len(t)), 260, 1500, 1) * z * (1 + .6 * np.sin(2 * np.pi * 3.1 * t + 1))), .5, 0), (cit(r, 160, 2.2, 900, 4200, 1.6), .4, .1)], -18), .05, .4)
 r = R('hvc'); E['havuc'] = oda(karis([(cit(r, 70, .4, 300, 2200, .8), .7, 0), (tok(95, .18, 1.2), .7, 0), (tepe(kayan(140, 620, .5, .8, .03, 9) * np.sin(np.pi * T(.5) / .5) ** .6), .4, .1), (boing(260, 380, .6, 9, .20), .8, .5)]), 0, -16.5)

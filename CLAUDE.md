@@ -11,6 +11,7 @@ Feza OKUMA BİLMİYOR: ekranda yazı yok (yalnız oyunun adı ve rakamlar).
   ne karmakarışık ne basit: güzel, net, keyifli. Övgü ("Aferin") ara sıra ve çeşitli.
 - Baba'nın saçı seyrek ve kısa, sakalı gürdür (25 Aralık 2026).
 - "İlk maçların zorluğunu bile birazcık artır; o kadar kolay olmasın. Hızlı sıkılıyor, bırakıyor, bir daha girmiyor." (25 Aralık 2026)
+- Feza arı, petek, kovan, bal ve böcek sevmiyor: oyunda arı, petek, böcek yok; kelebek olur (26 Aralık 2026). Kayıttaki `bal` top adı çilek topudur, eski kayıtlar için değişmedi.
 - Futbol; Piyano, Dinozor ve Meyve oyunlarının kalitesinde olmalı: grafik, karakter, animasyon, giriş ekranı ve en çok eğlence (25 Aralık 2026).
 
 ## Değişmeyenler

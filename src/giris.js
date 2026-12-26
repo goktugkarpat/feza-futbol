@@ -49,7 +49,7 @@
   function uz(a, b) { return Math.hypot(a[0] - b[0], a[1] - b[1], a[2] - b[2]); }
   var kimlik = 0, TR = {
     yildiz: { ac: ['#ffffff', '#fff6e2', '#e3d3ea'], bes: '#24397a', koyu: '#17265a', sus: '#ffd23a', dikis: '#8f7fae' },
-    bal: { ac: ['#ffe98a', '#ffc02e', '#e8840c'], bes: '#a8540f', koyu: '#7d390b', sus: '#ffe27a', dikis: '#b8660f' },
+    bal: { ac: ['#ff9aa8', '#ff4a68', '#d01e4e'], bes: '#56b24c', koyu: '#2f7d38', sus: '#fff4d6', dikis: '#b81a42' }, // çilek topu (kayıttaki adı değişmedi)
     kartopu: { ac: ['#ffffff', '#e4f5ff', '#a9cdf2'], bes: '#69b4f2', koyu: '#3f86d4', sus: '#ffffff', dikis: '#7fb0e2' },
     havuc: { ac: ['#ffc070', '#ff8a24', '#d9560c'], bes: '#5cba3c', koyu: '#36882e', sus: '#c8f58a', dikis: '#b8470c' },
     gokkusagi: { ac: ['#ffffff', '#fff4fb', '#d9c4f2'], bes: ['#ff4f6e', '#ff9f1c', '#ffdc34', '#5ccb3a', '#31b7f0', '#a46cf5'], koyu: '', sus: '#ffffff', dikis: '#9a84c4' }

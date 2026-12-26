@@ -7,7 +7,7 @@
   'use strict';
   const PI = Math.PI, IKI = PI * 2, ALAN = 16, EN_COK = 340;
   const hex = h => { const n = parseInt(h.slice(1), 16); return [(n >> 16 & 255) / 255, (n >> 8 & 255) / 255, (n & 255) / 255]; };
-  const C = { beyaz: hex('#ffffff'), krem: hex('#fff6d8'), sari: hex('#ffd83a'), bal: hex('#ffb02e'), turuncu: hex('#ff8a1e'), kiremit: hex('#e2590e'), mavi: hex('#3fb4ff'), acikMavi: hex('#bdeaff'), lacivert: hex('#1d2f63'), pembe: hex('#ff6fa8'), yesil: hex('#6fcf4d'), koyuYesil: hex('#3f9a3c'), mor: hex('#a86bff'), golge: hex('#43208a'), kirmizi: hex('#f0485a'), turkuaz: hex('#22c5bf'), toprak: hex('#e9dcb4'), tozKoyu: hex('#b9b878'), kar: hex('#ffffff'), karKoyu: hex('#b4cdf4') };
+  const C = { beyaz: hex('#ffffff'), krem: hex('#fff6d8'), sari: hex('#ffd83a'), turuncu: hex('#ff8a1e'), kiremit: hex('#e2590e'), mavi: hex('#3fb4ff'), acikMavi: hex('#bdeaff'), lacivert: hex('#1d2f63'), pembe: hex('#ff6fa8'), yesil: hex('#6fcf4d'), koyuYesil: hex('#3f9a3c'), mor: hex('#a86bff'), golge: hex('#43208a'), kirmizi: hex('#f0485a'), turkuaz: hex('#22c5bf'), toprak: hex('#e9dcb4'), tozKoyu: hex('#b9b878'), kar: hex('#ffffff'), karKoyu: hex('#b4cdf4') };
   const BIZIM = [C.turuncu, C.sari, C.mavi, C.pembe, C.beyaz, C.yesil, C.turuncu], ONLAR = { ayi: [C.turkuaz, C.krem], penguen: [C.kirmizi, C.beyaz], tavsan: [C.pembe, C.beyaz] };
   const koyuB = new Map(), koyu = c => { let k = koyuB.get(c); if (!k) koyuB.set(c, k = [c[0] * .88, c[1] * .68, c[2] * .76 + .06]); return k; }; koyuB.set(C.beyaz, hex('#ffe08a')); koyuB.set(C.sari, hex('#ffa51f')); koyuB.set(C.krem, hex('#ffd76a'));
   const YILDIZ = 0, PIRIL = 1, KALP = 2, KAGIT = 3, HALKA = 4, PATLAMA = 5, CIZGI = 9, PUF = 11, KIRIK = 13, YAPRAK = 15, GOLGE = 20, BENIM = 21, NOKTALI = 22, OK = 23, SARMAL = 24, DISK = 25;
@@ -90,7 +90,7 @@
   function yolla(b) { const o = b.o; b.o = 0; b.ag.geometry.instanceCount = o / ALAN; b.ag.visible = o > 0; if (o) { b.aralik.count = o; b.t.updateRanges.length = 0; b.t.updateRanges.push(b.aralik); b.t.needsUpdate = true; } }
 
   /* ---------- top ---------- */
-  const uTop = { uTur: { value: 0 }, uAltin: { value: 0 } }, TURLER = { yildiz: 0, bal: 1, kartopu: 2, havuc: 3, gokkusagi: 4 };
+  const uTop = { uTur: { value: 0 }, uAltin: { value: 0 } }, TURLER = { yildiz: 0, bal: 1 /* çilek topu; adı eski kayıtlar bozulmasın diye değişmedi */, kartopu: 2, havuc: 3, gokkusagi: 4 };
   let topGeo = null, topMal = null, topCizgi = null;
   /* on iki beşgen: |n| bakışıklığıyla en yakın yirmiyüzlü köşesi bulunur; beşgen köşeleri komşuya bakar, dikişler oradan gider (gerçek futbol topu deseni) */
   const TOP_DESEN = `
@@ -101,7 +101,7 @@
     float yd=dot(vec2(l*sin(abs(e)),l*cos(e)-.205),vec2(.9326,.3610));   // beş köşeli minik yıldız
     float dikis=(1.-ks(.0125,dik))*step(0.,bes), leke=gr(n0.xy*3.1+n0.z*2.3);
     vec3 alt=mix(krem,R(236.,226.,240.),smoothstep(.45,.8,leke)*.5), bg=lac, yl=sar, dk=R(150.,132.,176.);
-    if(uTur>.5&&uTur<1.5){ alt=mix(R(255.,206.,64.),R(255.,176.,36.),smoothstep(.35,.75,leke)); bg=R(196.,98.,18.); yl=R(255.,232.,140.); dk=R(190.,104.,24.); isl=.95; vec2 b=vec2(l*sin(f),bes-.09); alt=mix(alt,R(255.,236.,150.),(1.-ks(.030,length(b)))*step(0.,bes)); }
+    if(uTur>.5&&uTur<1.5){ alt=mix(R(255.,82.,104.),R(238.,48.,84.),smoothstep(.35,.75,leke)); bg=R(86.,178.,76.); yl=R(255.,244.,214.); dk=R(184.,26.,66.); isl=.95; vec2 b=vec2(abs(l*sin(f))-.075,bes-.055); float ce=length(b*vec2(1.5,1.)); b=vec2(l*sin(f),bes-.115); ce=min(ce,length(b*vec2(1.5,1.))); alt=mix(alt,R(255.,226.,150.),(1.-ks(.021,ce))*step(0.,bes)); }
     else if(uTur>1.5&&uTur<2.5){ alt=mix(R(250.,253.,255.),R(206.,226.,252.),smoothstep(.42,.72,gr(n0.xy*5.+n0.z*4.))); bg=R(116.,176.,240.); yl=vec3(1.); dk=R(166.,196.,238.); isl=.25; float s=min(abs(l*sin(e)),length(vec2(abs(l*sin(e))-.035,l*cos(e)-.13))+.004); yd=max(s-.014,l-.185); }
     else if(uTur>2.5&&uTur<3.5){ alt=mix(R(255.,146.,40.),R(255.,118.,24.),smoothstep(.4,.7,leke)); alt=mix(alt,R(214.,84.,16.),(1.-ks(.018,abs(fract(n0.y*3.5+gr(n0.xz*2.)*.35)-.5)*.29))*step(.55,gr(n0.xz*4.+floor(n0.y*3.5)*3.))); bg=R(74.,168.,62.); yl=R(190.,236.,110.); dk=R(206.,82.,18.); }
     else if(uTur>3.5){ float h=fract(atan(n0.x,n0.z)/6.2831853+.5)*6., i=floor(h); alt=i<1.?R(255.,98.,118.):i<2.?R(255.,160.,66.):i<3.?R(255.,218.,66.):i<4.?R(116.,218.,96.):i<5.?R(78.,188.,255.):R(178.,122.,255.); bg=vec3(1.); yl=R(255.,196.,40.); dk=R(255.,246.,230.); }

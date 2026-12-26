@@ -20,7 +20,7 @@ resimlerle, simgelerle ve anlatıcının sesiyle anlatılır.
 
 Giriş ekranında üç yuvarlak resimden biri seçilir; arkadaki saha ve ısınan takım hemen değişir. Her takımın kendi sahası, huyu ve maçta bir sürprizi vardır:
 
-1. **Ayıcıklar** — ormanda oynar; ağır ve yaylanarak koşar. Sürpriz: bal küpü devrilir, balın üstünden geçen yavaşlar.
+1. **Ayıcıklar** — ormanda oynar; ağır ve yaylanarak koşar. Sürpriz: reçel küpü devrilir, reçelin üstünden geçen yavaşlar.
 2. **Penguenler** — karda oynar; paytak koşar, topa göbek üstü kayar. Sürpriz: dev kartopu sahadan yuvarlanıp geçer.
 3. **Tavşanlar** — çiçekli bahçede oynar; zıplaya zıplaya koşar. Sürpriz: yerden dev havuç çıkar, topu sektirir.
 
@@ -62,7 +62,7 @@ Kanattan gelen ortalara kafa ve **uçan kafa** vurulur, kaleciler köşeye uçar
 | ![Uçan kafa](ekran/ucankafa.jpg) | ![Gol tekrarı](ekran/tekrar.jpg) |
 
 Maç iki dakikalık iki devredir. Berabere biterse **Altın Gol** oynanır. Kazanılan kupa giriş ekranındaki rafa konur ve yeni bir top
-(bal, kartopu, havuç, gökkuşağı) açılır; kupalar yeniden kazandıkça yıldızlanır. Kaybedince de eli boş dönülmez.
+(çilek, kartopu, havuç, gökkuşağı) açılır; kupalar yeniden kazandıkça yıldızlanır. Kaybedince de eli boş dönülmez.
 
 ![Kupa töreni](ekran/kupa.jpg)
 
@@ -72,6 +72,7 @@ Klavyede ok tuşları / WASD (koşu), X ya da Z (pas), Boşluk ya da C (şut), P
 
 - **Zorluk kendini ayarlar:** kolay kazanılan maçlar ve yıldızlanan kupalar rakibi güçlendirir, üst üste kayıplar yumuşatır. İlk maçın başında kısa bir alışma payı vardır.
 - Ekranda okumayı gerektiren yazı yoktur (yalnız oyunun adı ve rakamlar). Doğal Türkçe kadın sesi kısa cümlelerle eşlik eder; bütün sesler `ses_dinle.html` sayfasından dinlenebilir.
+- Oyunda arı, petek, böcek yok; kelebek olur (Feza sevmiyor).
 - Oyun kişisel veri toplamaz. Kupalar yalnız oynanan cihazda saklanır.
 - iPad zorlanırsa çizim çözünürlüğü kendiliğinden biraz düşer.
 - **GitHub'a göndermek:** klasördeki `yayinla.command` dosyasına çift tıkla.

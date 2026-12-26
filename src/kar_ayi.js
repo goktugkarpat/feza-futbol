@@ -59,18 +59,18 @@ window.RAKIP = (function () {
     { float ft=vFo.y, kolda=step(.06,ft), wf=fwidth(ft)+1e-4, gv=1.-smoothstep(.11-wf,.11+wf,ft), ag=smoothstep(1.7,2.3,wf*${f(o.kolBoy)}/px), alt=max(ag,smoothstep(.0,-.35,vNo.y)*kolda), dK=(${f(o.kol)}-ft)*${f(o.kolBoy)}, dE=mix(p.y-${f(o.etek)}+.004*sin(p.x*40.+p.z*31.),.1,kolda), dY=max(${f(o.yaka)}-p.y,length(p.xz)-${f(o.yakaR)}), yw=fwidth(vFo.x)+1e-4, KT=smoothstep(.45-yw,.45+yw,vFo.x);
       float fs=min(min(dE,dK),dY), e1=px*.7+1e-5; vec3 MU=R(43.,21.,64.);
       float so=min(min(p.y-${f(o.paca)}+.003*sin(p.x*55.),${f(o.etek)}+.02-p.y),.1); so=mix(so,-1.,kolda);
-      vec3 sr=mix(${o.sort},R(44.,34.,72.),uKal); sr*=.93+.10*gr(p.xy*vec2(60.,22.)); sr=mix(sr,mix(${o.ikinci},R(255.,210.,58.),uKal),smoothstep(-e1,e1,.011-(p.y-${f(o.paca)}))*step(0.,so));
+      vec3 sr=mix(${o.sort},R(255.,246.,226.),uKal); sr*=.93+.10*gr(p.xy*vec2(60.,22.)); sr=mix(sr,mix(${o.ikinci},R(255.,132.,110.),uKal),smoothstep(-e1,e1,.011-(p.y-${f(o.paca)}))*step(0.,so));
       float sm=smoothstep(-e1,e1,so)*KT; c=mix(c,sr,sm); isl*=1.-sm; c=mix(c,MU,(1.-smoothstep(.0032-e1,.0032+e1,abs(so)))*KT);
       if(fs>-.02&&KT>0.){
-        vec3 ku=${o.forma}, IK=mix(${o.ikinci},R(44.,34.,72.),uKal); { ${o.desen} }
-        if(uKal>.5){ ku=R(255.,204.,44.); float ye=abs(p.x)*.55-(p.y-${f(o.no)}); ku=mix(ku,R(44.,34.,72.),smoothstep(-e1,e1,.020-abs(ye+.035))*gv*smoothstep(-e1,e1,${f(o.noEn * (o.vEn || .72))}-abs(p.x))*step(0.,p.z)); }
+        vec3 ku=${o.forma}, IK=mix(${o.ikinci},R(255.,246.,226.),uKal); { ${o.desen} }
+        if(uKal>.5){ ku=R(150.,104.,226.); vec2 kq=vec2(abs(p.x),p.y-${f(o.no)}+${f(o.kalp || .030)})/.036; kq.y-=.25; float ka=length(vec2(kq.x,kq.y-sqrt(kq.x)*.72))-1.; ku=mix(ku,R(255.,246.,226.),(1.-smoothstep(-e1/.036,e1/.036,ka))*gv*step(0.,p.z)); }
         ku*=uKum;
         { float kv=gr(vec2(p.x*9.+p.z*7.,p.y*26.)+p.zx*14.); ku*=1.-.13*smoothstep(.60,.85,kv)*smoothstep(.16,.02,dE+kolda*.02); ku*=1.+.07*smoothstep(.62,.30,kv); ku=mix(ku,ku*vec3(.80,.72,.88),smoothstep(.028,.0,dY)*.5); }  // kıvrım fırçası
         float se=.0175, ft2=min(min(dE,dK),dY+${f(o.yakasiz ? .1 : 0)}); ku=mix(IK,ku,max(smoothstep(-e1,e1,ft2-se),alt*step(dK,dE))); ku=mix(ku,ku*vec3(.60,.50,.70),(1.-smoothstep(.0014-e1,.0014+e1,abs(ft2-se)))*.8*(1.-alt*step(dK,dE)));
         float ds=fract((p.x+p.z)*46.+ft*20.); ku=mix(ku,ku*.72,(1.-smoothstep(.0011-e1,.0011+e1,abs(ft2-se-.0065)))*step(.35,ds)*(1.-smoothstep(.0012,.0030,px)));        // dikiş
         if(p.z<0.&&ft<.11){ vec2 q=vec2(.5-p.x/${f(o.noEn)},.5+(p.y-${f(o.no)})/${f(o.noEn * 1.25)}); if(q.x>.02&&q.x<.98&&q.y>.02&&q.y<.98){ float on=floor(uNo*.1), hn=step(.5,q.x), rn=on>.5?mix(on,uNo-on*10.,hn):uNo, qx=on>.5?(q.x-.5*hn)*1.6+.1:q.x; vec4 r4=textureGrad(uRak,vec2((rn+qx)*.1,q.y),vec2(px*.8),vec2(px*.8)); ku=mix(ku,mix(MU,${o.rakam},smoothstep(.4,.6,r4.r)),smoothstep(.4,.6,r4.g)); } }
         float ic=smoothstep(-e1,e1,fs)*KT; c=mix(c,ku,ic); isl=mix(isl,.02,ic); c=mix(c,MU,(1.-smoothstep(.0036-e1,.0036+e1,abs(fs)))*KT); }
-      { float el=(ft-${f(o.eldiven)})*${f(o.kolBoy)}*uKal; if(uKal>.5&&el>-.02){ vec3 ey=mix(R(255.,214.,50.),R(255.,250.,235.),smoothstep(-e1,e1,.020-el)); ey=mix(ey,R(240.,130.,30.),(1.-smoothstep(.004,.006,abs(fract(p.y*22.)-.5)*.045))*step(.035,el)*.55); c=mix(c,ey,smoothstep(-e1,e1,el)); c=mix(c,MU,1.-smoothstep(.0045-e1,.0045+e1,abs(el))); c=mix(c,MU,(1.-smoothstep(.0025-e1,.0025+e1,abs(el-.020)))); isl=.25; } }
+      { float el=(ft-${f(o.eldiven)})*${f(o.kolBoy)}*uKal; if(uKal>.5&&el>-.02){ vec3 ey=mix(R(255.,132.,110.),R(255.,250.,235.),smoothstep(-e1,e1,.020-el)); ey=mix(ey,R(214.,78.,74.),(1.-smoothstep(.004,.006,abs(fract(p.y*22.)-.5)*.045))*step(.035,el)*.55); c=mix(c,ey,smoothstep(-e1,e1,el)); c=mix(c,MU,1.-smoothstep(.0045-e1,.0045+e1,abs(el))); c=mix(c,MU,(1.-smoothstep(.0025-e1,.0025+e1,abs(el-.020)))); isl=.25; } }
     }
     if(uBant.w>.5&&vFo.w>.5){ float d=p.y-${f(o.bant)}-.10*p.z+.25*p.x*p.x, e1=px*.7+1e-5; c=mix(c,uBant.rgb*(.94+.08*step(.5,fract((p.x-p.z)*30.))),smoothstep(-e1,e1,.026-abs(d))); c=mix(c,R(43.,21.,64.),1.-smoothstep(.0034-e1,.0034+e1,abs(abs(d)-.026))); }`; }
   /* malzeme: yüz + forma; her oyuncunun kendi uniformları, ortak program */
@@ -144,7 +144,7 @@ window.RAKIP = (function () {
         vec3 ag=mix(R(140.,34.,78.),R(98.,22.,66.),smoothstep(0.,-.03,m.y-ust)); ag=mix(ag,R(255.,128.,146.),dil);
         c=mix(c,R(43.,21.,64.),max(dis,ci)); c=mix(c,ag,icte*smoothstep(0.,ep*2.,-ds-w*.4)); duz=max(duz,max(max(dis,ci),icte)); }
     }`;
-  const FORMA = R.forma({ yaka: .468, yakaR: 0.14, etek: .185, kol: .50, kolBoy: .185, paca: .105, eldiven: .80, no: .335, noEn: .19, vEn: .92, bant: .845, rakam: 'R(255.,246.,220.)', forma: 'R(18.,181.,176.)', ikinci: 'R(255.,240.,205.)', sort: 'R(255.,240.,205.)',
+  const FORMA = R.forma({ yaka: .468, yakaR: 0.14, etek: .185, kol: .50, kolBoy: .185, paca: .105, eldiven: .80, no: .335, noEn: .19, vEn: .92, kalp: .078, bant: .845, rakam: 'R(255.,246.,220.)', forma: 'R(18.,181.,176.)', ikinci: 'R(255.,240.,205.)', sort: 'R(255.,240.,205.)',
     desen: 'float s1=abs(abs(p.y-.305-.02*cos(p.x*9.))-.030); ku=mix(ku,IK,smoothstep(-e1,e1,.0125-s1)*gv*step(0.,p.z)); ku*=1.+.10*smoothstep(.16,.40,p.y)-.05;' });
   /* oyuncudan oyuncuya küçük farklar: tüy tonu, boy, kaş, saç bandı, kulak */
   const FARK = { 2: { ton: [.80, .70, .62], boy: 1.07, kas: -.35, kulak: 0 }, 3: { ton: [1.05, 1.08, 1.16], boy: .93, kas: .15, kulak: 0, bant: [255, 95, 95] }, 4: { ton: [.93, .86, .80], boy: 1.0, kas: 0, kulak: 1 }, 5: { ton: [1.03, .97, .86], boy: .97, kas: .25, kulak: 0 }, 1: { ton: [.90, .82, .78], boy: 1.05, kas: -.15, kulak: 0 } };

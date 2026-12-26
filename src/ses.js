@@ -149,7 +149,7 @@
     cal(O.yariBas ? 'duduk_bas' : 'duduk_kisa', { guc: .55, sabit: true, ara: .5 }); if (!O.yariBas) { if (O.bizGol) soyle('ovgu', { onem: 1, omur: 1.2, gecik: .7, ara: 3, olasi: .4 }); return; } O.yariBas = false; O.yari++; cal('alkis', { guc: .4, gecik: .3 }); if (!O.altin) soyle(O.yari === 1 ? 'basla' : 'ikinci', { onem: 2, omur: 2.5, gecik: .55, ara: .3 });
   });
   dinle('sure', function (v) { O.kalan = v.kalan; if (v.kalan > 0 && v.kalan <= 5 && mod === 'oyun') cal('saniye', { guc: .7, hiz: v.kalan === 1 ? 1.2 : 1, sabit: true, ara: .5 }); if (v.kalan === 20 && mod === 'oyun') cal('ritim', { guc: .5, sabit: true, ara: 10 }); });
-  var SUR = { bal: 'bal', kartopu: 'kartopu', havuc: 'havuc', ayi: 'bal', penguen: 'kartopu', tavsan: 'havuc', orman: 'bal', kar: 'kartopu', bahce: 'havuc' };
+  var SUR = { recel: 'recel', kartopu: 'kartopu', havuc: 'havuc', ayi: 'recel', penguen: 'kartopu', tavsan: 'havuc', orman: 'recel', kar: 'kartopu', bahce: 'havuc' };
   dinle('surpriz', function (v) {
     if (v.tur === 'kelebek' || v.tur === 'ordek') return; var s = SUR[v.tur] || SUR[tema]; if (v.evre === 'bitti') { O.surpriz = ''; return; }
     if (O.surpriz === s || simdi() - (O.surT || -99) < 6) return; O.surT = simdi(); O.surpriz = s; cal(s, { guc: .95, sabit: true }); yerAc(.5, 1); soyle('surpriz_' + s + '1', { onem: 2, omur: 3, gecik: .6, ara: 1 }); if (s === 'kartopu') { cal('kartopu', { guc: .7, gecik: 2.2, hiz: .92, sabit: true }); }
